@@ -1,3 +1,4 @@
+import { asset } from "./assets";
 import { useQueryPreference, usePreference } from "./preferences";
 import { originKey, originLabel } from "./airports";
 import Countries from "./Countries";
@@ -25,7 +26,7 @@ const themes = [
   {
     name: "Japan",
     site: "Chureito Pagoda",
-    img: "/media/japan.webp",
+    img: asset("/media/japan.webp"),
     coord: "35°30′ N  ·  138°48′ E",
     id: "japan",
     scene: "Fujiyoshida",
@@ -33,8 +34,8 @@ const themes = [
   {
     name: "Italy",
     site: "Lake Como",
-    img: "/media/Lake_Como.webp",
-    video: "/media/como-panorama.mp4",
+    img: asset("/media/Lake_Como.webp"),
+    video: asset("/media/como-panorama.mp4"),
     coord: "46°00′ N  ·  9°16′ E",
     id: "italy",
     scene: "Lombardy",
@@ -42,7 +43,7 @@ const themes = [
   {
     name: "Norway",
     site: "Geirangerfjord",
-    img: "/media/Geirangerfjord.webp",
+    img: asset("/media/Geirangerfjord.webp"),
     coord: "62°06′ N  ·  7°12′ E",
     id: "norway",
     scene: "Geiranger",
@@ -507,7 +508,7 @@ export function App({ places }: { places: Place[] }) {
                     Open globe <Icon name="arrow" />
                   </span>
                 </div>
-                <img src="/media/orbit-japan.webp" alt="Earth relief" />
+                <img src={asset("/media/orbit-japan.webp")} alt="Earth relief" />
               </a>
               <Collections
                 places={places}
@@ -705,7 +706,7 @@ export function App({ places }: { places: Place[] }) {
         <button onClick={() => motion(!reduce)}>
           Motion: {reduce ? "off" : "on"}
         </button>
-        <a href="/credits.html">Photography and sources ↗</a>
+        <a href={asset("/credits.html")}>Photography and sources ↗</a>
       </footer>
       <datalist id="origins">
         {cities.map((c) => (

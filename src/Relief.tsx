@@ -1,3 +1,4 @@
+import { asset } from "./assets";
 import { useEffect, useRef } from "react";
 
 // Sample the equirectangular relief at the inverse orthographic projection.
@@ -99,7 +100,7 @@ export function Relief({
       };
       redraw.current();
     };
-    bitmap.src = "/media/earth-relief.webp";
+    bitmap.src = asset("/media/earth-relief.webp");
     return () => {
       bitmap.onload = null;
       redraw.current = () => {};

@@ -4,3 +4,4 @@ dist/
 *.sqlite*
 __pycache__/
 
+pages-build/

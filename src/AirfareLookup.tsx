@@ -1,3 +1,4 @@
+import { isPages } from "./assets";
 import { useEffect, useRef, useState } from "react";
 import { rub, type Place, type Query } from "./model";
 type Fare = {
@@ -19,6 +20,7 @@ export function AirfareLookup({ p, q }: { p: Place; q: Query }) {
     [busy, loading] = useState(false);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
+  if (isPages) return <p>Use the flight search link above to check fares for your dates.</p>;
   async function check() {
     const controller = new AbortController();
     pending.current = controller;

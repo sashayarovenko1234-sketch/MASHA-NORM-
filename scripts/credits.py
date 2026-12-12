@@ -37,13 +37,13 @@ for place in places:
 page = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Photography and sources — ATLAS TRAVEL</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <style>
 body{max-width:980px;margin:5vh auto;padding:0 20px;font:16px/1.6 system-ui;color:#192e25;background:#f7f5ef}
 h1{font:normal clamp(38px,6vw,72px)/1.1 Georgia,serif}h2{font:normal 30px Georgia,serif;margin-top:1.75em}
 a{color:#86442f}td,th{padding:10px 6px;text-align:left;border-bottom:1px solid #ccc;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse}
 </style></head><body><main>
-<a href="/#home">← ATLAS TRAVEL</a><h1>Photography and sources</h1>
+<a href="../#home">← ATLAS TRAVEL</a><h1>Photography and sources</h1>
 <p>Photos have been resized, converted to WebP and cropped for display. Adaptations of CC BY-SA originals are distributed under their respective original licences.</p>
 <h2>Panoramas</h2>
 <p>The view from Chureito Pagoda in Fujiyoshida comes from
@@ -66,7 +66,7 @@ Exchange rates come from the <a href="https://www.cbr.ru/currency_base/daily/">B
 Confirm the rules for your dates with the destination’s consulate.</li>
 <li>Each guide links to its destination reference. Vladivostok venue details link to the cited guide or local operator.</li>
 <li>Inter and PT Serif are distributed under the SIL Open Font License.
-<a href="/fonts/Inter-LICENSE.txt">Inter licence</a> · <a href="/fonts/PTSerif-LICENSE.txt">PT Serif licence</a>.</li>
+<a href="./fonts/Inter-LICENSE.txt">Inter licence</a> · <a href="./fonts/PTSerif-LICENSE.txt">PT Serif licence</a>.</li>
 </ul>
 <h2>Gallery credits</h2>
 <table><thead><tr><th scope="col">Destination and photo</th><th scope="col">Creator and original file</th><th scope="col">Licence</th></tr></thead><tbody>

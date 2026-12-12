@@ -1,3 +1,4 @@
+import { isPages } from "./assets";
 import { useEffect, useState } from "react";
 import type { Query } from "./model";
 export type RouteOffer = {
@@ -28,7 +29,7 @@ export function useTransport(q: Query, id?: string, enabled = true) {
     null,
   );
   useEffect(() => {
-    if (!enabled) return;
+    if (isPages || !enabled) return;
     const controller = new AbortController();
     fetch(url, { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : []))

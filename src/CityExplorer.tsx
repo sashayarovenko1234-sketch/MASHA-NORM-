@@ -1,3 +1,4 @@
+import { asset } from "./assets";
 import { useState } from "react";
 import places from "./data/vladivostok-places.json";
 import coast from "./data/vladivostok-coast.json";
@@ -210,7 +211,7 @@ export default function CityExplorer({ q }: { q: Query }) {
     <article className="city-explorer">
       <section className="ce-cover">
         <img
-          src="/media/destinations/g-vladivostok.webp"
+          src={asset("/media/destinations/g-vladivostok.webp")}
           alt="Golden Bridge in Vladivostok"
         />
         <div className="ce-cover-copy">

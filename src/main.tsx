@@ -1,3 +1,4 @@
+import { asset } from "./assets";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./style.css";
@@ -5,13 +6,13 @@ import type { Place } from "./model";
 const root = createRoot(document.getElementById("root")!);
 async function start() {
   try {
-    const response = await fetch("/data/destinations-en.json");
+    const response = await fetch(asset("/data/destinations-en.json"));
     if (!response.ok) throw Error();
     const places = await response.json();
     if (!Array.isArray(places) || !places.length) throw Error();
     const optional = async (name: string) => {
       try {
-        return await (await fetch("/data/" + name + ".json")).json();
+        return await (await fetch(asset("/data/" + name + ".json"))).json();
       } catch {
         return {};
       }
@@ -20,6 +21,8 @@ async function start() {
       ["climate", "entry-en", "rates", "stays"].map(optional),
     );
     for (const p of places as Place[]) {
+      p.image = asset(p.image);
+      for (const photo of p.gallery ?? []) photo.image = asset(photo.image);
       p.stays = stays[p.id] || [];
       p.climate = climate[p.id];
       p.visa = entry.countries?.[p.iso];
