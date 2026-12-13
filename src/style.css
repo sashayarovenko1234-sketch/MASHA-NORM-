@@ -1767,3 +1767,49 @@ main[data-country="CH"] {
     min-height: 490px;
   }
 }
+
+[data-motion="on"] .guide-hero {
+  view-transition-name: atlas-photo;
+}
+::view-transition-group(atlas-photo) {
+  animation-duration: 0.62s;
+  animation-timing-function: var(--glide);
+  overflow: clip;
+}
+::view-transition-old(atlas-photo),
+::view-transition-new(atlas-photo) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 0.48s;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.26s;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-motion="on"] :is(.curated, .map-promo, .article-part) {
+      animation: atlas-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 27%;
+    }
+    [data-motion="on"] .hero-images {
+      animation: atlas-depth linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes atlas-depth {
+  to {
+    transform: translateY(12%);
+  }
+}
+main[data-country="JP"] .guide-hero[data-place="japan"] {
+  background-position: center 26%;
+}
+[data-motion="on"] .barrow i {
+  transform-origin: left center;
+  animation: atlas-clock .65s var(--glide);
+  transition: width .45s var(--glide);
+}

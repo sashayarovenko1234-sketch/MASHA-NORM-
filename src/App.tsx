@@ -1,3 +1,4 @@
+import { openGuide } from "./transition";
 import { asset } from "./assets";
 import { useQueryPreference, usePreference } from "./preferences";
 import { originKey, originLabel } from "./airports";
@@ -43,10 +44,13 @@ export function App({ places }: { places: Place[] }) {
 
   useEffect(() => {
     const update = () => {
-      setRoute(path());
-      toggleMenu(false);
-      showFilter(false);
-      window.scrollTo(0, 0);
+      const next = path();
+      openGuide(next, () => {
+        setRoute(next);
+        toggleMenu(false);
+        showFilter(false);
+        window.scrollTo(0, 0);
+      });
     };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);

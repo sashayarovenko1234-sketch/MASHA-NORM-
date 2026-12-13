@@ -251,6 +251,7 @@ export function Guide({
     <>
       <section
         className="guide-hero"
+        data-place={p.id}
         style={
           p.image
             ? {
