@@ -22,33 +22,7 @@ import { Budget, Compare, Guide, Planner } from "./Travel";
 const CityExplorer = lazy(() => import("./CityExplorer"));
 const CountryGuide = lazy(() => import("./CountryGuide"));
 const World = lazy(() => import("./World"));
-const themes = [
-  {
-    name: "Japan",
-    site: "Chureito Pagoda",
-    img: asset("/media/japan.webp"),
-    coord: "35°30′ N  ·  138°48′ E",
-    id: "japan",
-    scene: "Fujiyoshida",
-  },
-  {
-    name: "Italy",
-    site: "Lake Como",
-    img: asset("/media/Lake_Como.webp"),
-    video: asset("/media/como-panorama.mp4"),
-    coord: "46°00′ N  ·  9°16′ E",
-    id: "italy",
-    scene: "Lombardy",
-  },
-  {
-    name: "Norway",
-    site: "Geirangerfjord",
-    img: asset("/media/Geirangerfjord.webp"),
-    coord: "62°06′ N  ·  7°12′ E",
-    id: "norway",
-    scene: "Geiranger",
-  },
-];
+import { Panorama, themes } from "./Panorama";
 const path = () => location.hash.slice(1) || "home";
 export function App({ places }: { places: Place[] }) {
   const [route, setRoute] = useState(path),
@@ -63,8 +37,6 @@ export function App({ places }: { places: Place[] }) {
     [toast, status] = useState(""),
     [menu, toggleMenu] = useState(false),
     [filter, showFilter] = useState(false),
-    [slide, slideTo] = useState(0),
-    [paused, pause] = useState(false),
     [collection, setCollection] = useState("All destinations"),
     [sort, sortBy] = useState("Name"),
     [history, setHistory] = usePreference<string[]>("history", []);
@@ -89,11 +61,6 @@ export function App({ places }: { places: Place[] }) {
     return () => clearTimeout(id);
   }, [toast]);
 
-  useEffect(() => {
-    if (route !== "home" || reduce || paused) return;
-    const id = setInterval(() => slideTo((i) => (i + 1) % 3), 10000);
-    return () => clearInterval(id);
-  }, [route, reduce, paused]);
   const [page, param] = route.split("?")[0].split("/");
   const place = places.find((p) => p.id === param);
   useEffect(() => {
@@ -126,8 +93,7 @@ export function App({ places }: { places: Place[] }) {
     else if (ids.length < 6) compare([...ids, id]);
     else status("You can compare up to six destinations");
   }
-  const isHome = page === "home",
-    theme = themes[slide];
+  const isHome = page === "home";
   const change = <K extends keyof Query>(k: K, v: Query[K]) =>
     setQuery((q) => ({ ...q, [k]: v }));
   function find() {
@@ -337,73 +303,7 @@ export function App({ places }: { places: Place[] }) {
       <main key={route} data-country={place?.iso}>
         {isHome ? (
           <>
-            <section className="hero">
-              <div className="hero-images">
-                {themes.map((th, i) => (
-                  <div
-                    key={th.id}
-                    className={i === slide ? "live" : ""}
-                    style={{ backgroundImage: 'url("' + th.img + '")' }}
-                  >
-                    {th.video && i === slide && !reduce && !paused && (
-                      <video
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        aria-hidden="true"
-                        poster={th.img}
-                        src={th.video}
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
-              <div className="shade" />
-              <div className="hero-body">
-                <div className="eyebrow">
-                  <i />
-                  World travel atlas
-                </div>
-                <h1>
-                  The world is closer
-                  <br />
-                  <em>than you think.</em>
-                </h1>
-                <a href={"#place/" + theme.id} className="location">
-                  <Icon name="pin" size={17} />
-                  {theme.name} <b>/</b> {theme.site}
-                </a>
-              </div>
-              <div className="hero-side">
-                <span>{String(slide + 1).padStart(2, "0")}</span>
-                <i />
-                03
-              </div>
-              <div className="hero-foot">
-                <span className="coords">{theme.coord}</span>
-                <div className="controls">
-                  <button
-                    aria-label="Previous panorama"
-                    onClick={() => slideTo((slide + 2) % 3)}
-                  >
-                    <Icon name="back" size={16} />
-                  </button>
-                  <button
-                    aria-label={paused ? "Resume slideshow" : "Pause slideshow"}
-                    onClick={() => pause(!paused)}
-                  >
-                    <Icon name={paused ? "play" : "pause"} size={13} />
-                  </button>
-                  <button
-                    aria-label="Next panorama"
-                    onClick={() => slideTo((slide + 1) % 3)}
-                  >
-                    <Icon name="chev" size={16} />
-                  </button>
-                </div>
-              </div>
-            </section>
+            <Panorama reduce={reduce} />
             <div className="wrap">
               <form
                 className="searchbar"

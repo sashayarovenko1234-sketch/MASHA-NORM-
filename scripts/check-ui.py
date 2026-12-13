@@ -46,7 +46,7 @@ with sync_playwright() as pw:
         capture('home-'+str(w))
     page.set_viewport_size({'width':1440,'height':900})
     page.get_by_role('button',name='Search',exact=True).click()
-    page.locator('.grid .card').first.wait_for()
+    expect(page.locator('.grid .card')).to_have_count(len(data))
     assert page.locator('.grid .card').count()==len(data)
     capture('catalog')
     page.get_by_label('Search destinations').fill('Lake Kawaguchi')
