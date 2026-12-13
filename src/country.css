@@ -312,4 +312,78 @@ a.country-source {
 [data-theme="dark"] .country-profile h2::before {
   background: color-mix(in srgb, var(--destination), white 50%);
 }
-main[data-country="JP"] .country-cover > img { object-position: center 26%; }
+main[data-country="JP"] .country-cover > img {
+  object-position: center 26%;
+}
+.signal-row {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr 1fr;
+  gap: clamp(20px, 4vw, 85px);
+  align-items: center;
+  padding: 1.3rem 0;
+  border-top: 1px solid var(--line);
+}
+.signal-row a {
+  font-weight: 600;
+}
+.signal-row small {
+  display: block;
+  line-height: 1.45;
+  margin-top: 0.4rem;
+}
+.signal-head strong {
+  font:
+    1.65rem "PT Serif",
+    Georgia,
+    serif;
+}
+.signal-head select {
+  width: 100%;
+  min-width: 0;
+}
+.signal-value > div:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.signal-value span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.signal-value .country-score-ticks i {
+  height: 0.65rem;
+}
+.signal-value[data-signal="forest"] .lit {
+  background: #378471;
+}
+.signal-value[data-signal="urban"] .lit {
+  background: #6377ac;
+}
+.signal-value[data-signal="pm25"] .lit {
+  background: #bf6443;
+}
+.signal-value[data-signal="arrivals"] .lit {
+  background: #ac813d;
+}
+[data-motion="on"] .signal-value .lit {
+  transform-origin: left;
+  animation: atlas-clock 0.35s var(--glide) backwards;
+}
+.signals summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (max-width: 850px) {
+  .signal-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .signal-row > :first-child {
+    grid-column: span 2;
+  }
+  .signal-value > div:first-child {
+    flex-wrap: wrap;
+  }
+}

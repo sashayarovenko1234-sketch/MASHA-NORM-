@@ -1,3 +1,4 @@
+import { CountrySignals } from "./CountrySignals";
 import { wideCover } from "./assets";
 import { useState } from "react";
 import { monthFor, rub, type Place, type Query } from "./model";
@@ -254,12 +255,14 @@ function CountryPage({ cities, q }: { cities: Place[]; q: Query }) {
           <div className="country-scores">
             {scale("Outdoor guide coverage", outdoorCount, cities.length)}
             {scale("City and culture coverage", cityCount, cities.length)}
-            <small>
-              Price level, tourist demand, crowding and air quality: comparable
-              measurements unavailable.
-            </small>
+            {scale(
+              "Coastal guide coverage",
+              cities.filter((p) => match(p, "Beaches")).length,
+              cities.length,
+            )}
           </div>
         </section>
+        <CountrySignals iso={hero.iso} />
         <section className="country-section">
           <div className="country-section-heading">
             <h2>Where to go</h2>
