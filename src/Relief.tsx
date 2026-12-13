@@ -11,11 +11,16 @@ varying vec2 view;
 uniform vec2 centre;
 uniform float zoom;
 uniform sampler2D relief;
+uniform float night;
 const float pi=3.14159265359;
 void main(){
   vec2 normal=vec2(view.x*450.,view.y*320.-5.)/(270.*zoom);
   float radius2=dot(normal,normal);
-  if(radius2>=1.)discard;
+  if(radius2>=1.){
+    float halo=exp(-19.*(radius2-1.))*.54;
+    gl_FragColor=vec4(vec3(.25,.62,1.)*halo,halo);
+    return;
+  }
   float z=sqrt(1.-radius2);
   float c=cos(centre.y),s=sin(centre.y);
   float lat=asin(normal.y*c+z*s);
@@ -24,14 +29,21 @@ void main(){
   vec3 surface=texture2D(relief,uv).rgb;
   float light=dot(vec3(normal,z),normalize(vec3(-.6,.6,.8)));
   vec3 color=surface*(.42+.64*max(0.,light));
-  color+=vec3(.39,.57,.60)*pow(1.-z,5.)*.36;
+  vec3 dark=surface*vec3(1.,1.15,1.45)+vec3(.006,.026,.046);
+  dark+=vec3(1.,.72,.38)*smoothstep(.15,.55,surface.r)*.52;
+  color=mix(color,dark,night);
+  color+=vec3(.22,.6,1.)*pow(1.-z,3.)*.8;
   gl_FragColor=vec4(color,1.);
 }`;
 
 export function Relief({
   center,
   zoom,
+  night,
+  unavailable,
 }: {
+  night: boolean;
+  unavailable: () => void;
   center: [number, number];
   zoom: number;
 }) {
@@ -46,7 +58,7 @@ export function Relief({
       antialias: false,
       powerPreference: "low-power",
     });
-    if (!gl) return;
+    if (!gl) return unavailable();
     function compile(type: number, source: string) {
       const shader = gl!.createShader(type)!;
       gl!.shaderSource(shader, source);
@@ -63,7 +75,7 @@ export function Relief({
     gl.deleteShader(fragment);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       gl.deleteProgram(program);
-      return;
+      return unavailable();
     }
     gl.useProgram(program);
     const buffer = gl.createBuffer();
@@ -83,7 +95,9 @@ export function Relief({
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const centreLocation = gl.getUniformLocation(program, "centre"),
       zoomLocation = gl.getUniformLocation(program, "zoom");
+    gl.uniform1f(gl.getUniformLocation(program, "night"), night ? 1 : 0);
     const bitmap = new Image();
+    bitmap.onerror = unavailable;
     bitmap.onload = () => {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, bitmap);
       redraw.current = () => {
@@ -99,23 +113,32 @@ export function Relief({
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       };
       redraw.current();
+      canvas.dataset.texture = night ? "night" : "day";
     };
-    bitmap.src = asset("/media/earth-relief.webp");
+    bitmap.src = asset(
+      night ? "/media/earth-night.webp" : "/media/earth-relief.webp",
+    );
     return () => {
-      bitmap.onload = null;
+      bitmap.onload = bitmap.onerror = null;
       redraw.current = () => {};
       gl.deleteBuffer(buffer);
       gl.deleteTexture(texture);
       gl.deleteProgram(program);
     };
-  }, []);
+  }, [night, unavailable]);
   useEffect(() => {
     position.current = { center, zoom };
     redraw.current();
   }, [center, zoom]);
   return (
     <foreignObject x="0" y="0" width="900" height="640" pointerEvents="none">
-      <canvas ref={element} width="900" height="640" aria-hidden="true" />
+      <canvas
+        ref={element}
+        width="1800"
+        height="1280"
+        style={{ width: 900, height: 640 }}
+        aria-hidden="true"
+      />
     </foreignObject>
   );
 }

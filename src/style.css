@@ -1810,6 +1810,29 @@ main[data-country="JP"] .guide-hero[data-place="japan"] {
 }
 [data-motion="on"] .barrow i {
   transform-origin: left center;
-  animation: atlas-clock .65s var(--glide);
-  transition: width .45s var(--glide);
+  animation: atlas-clock 0.65s var(--glide);
+  transition: width 0.45s var(--glide);
+}
+.map-panel[data-terrain="true"] {
+  background: radial-gradient(ellipse at 50% 40%, #132a42, #050d18 80%);
+}
+.earth-note {
+  position: absolute;
+  top: 72px;
+  right: 20px;
+  z-index: 1;
+  color: #e4edfa;
+  font-size: 12px;
+  letter-spacing: 0.045em;
+  padding: 6px 10px;
+  background: #051324bc;
+}
+.earth-note:hover {
+  color: white;
+  text-decoration: underline;
+}
+.map-actions button[aria-pressed="true"] {
+  background: #163954;
+  border-color: #83bdd9;
+  color: #e4f6ff;
 }

@@ -1,6 +1,7 @@
+import { asset } from "./assets";
 import { Relief } from "./Relief";
 import { originFor } from "./airports";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   geoDistance,
   geoEquirectangular,
@@ -21,6 +22,13 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
   const [relief, setRelief] = useState(
     document.documentElement.dataset.motion !== "off",
   );
+  const [night, setNight] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const fallback = useCallback(() => {
+    setFailed(true);
+    setRelief(false);
+    setNight(false);
+  }, []);
   const [id, setId] = useState(specified || "japan"),
     [query, search] = useState(""),
     [cap, budget] = useState(""),
@@ -74,6 +82,22 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
       }),
     [places, query, cap, amounts, visaOnly, country],
   );
+  const requestedZoom = useRef(1);
+  const zoomFrame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(zoomFrame.current), []);
+  function adjustZoom(step: number) {
+    cancelAnimationFrame(zoomFrame.current);
+    const target = Math.min(4, Math.max(0.75, requestedZoom.current + step));
+    requestedZoom.current = target;
+    if (document.documentElement.dataset.motion === "off") return scale(target);
+    const start = performance.now();
+    function tick(now: number) {
+      const t = Math.min(1, Math.max(0, (now - start) / 320));
+      scale(zoom + (target - zoom) * (1 - (1 - t) ** 3));
+      if (t < 1) zoomFrame.current = requestAnimationFrame(tick);
+    }
+    zoomFrame.current = requestAnimationFrame(tick);
+  }
   function focus(dest: Place) {
     setId(dest.id);
     setHover(null);
@@ -182,29 +206,44 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
           {!filtered.length && <p>No destinations match these filters.</p>}
         </div>
       </div>
-      <div className="map-panel">
+      <div className="map-panel" data-terrain={sphere && relief}>
         <div className="map-actions">
           {sphere && (
-            <button aria-pressed={relief} onClick={() => setRelief(!relief)}>
+            <button
+              aria-pressed={relief}
+              onClick={() => {
+                setFailed(false);
+                setRelief(!relief);
+              }}
+            >
               Terrain
+            </button>
+          )}
+          {sphere && relief && (
+            <button aria-pressed={night} onClick={() => setNight(!night)}>
+              Night lights
             </button>
           )}
           <button onClick={() => mode(!sphere)}>
             {sphere ? "Flat map" : "Globe"}
           </button>
-          <button
-            aria-label="Zoom out"
-            onClick={() => scale(Math.max(0.75, zoom - 0.25))}
-          >
+          <button aria-label="Zoom out" onClick={() => adjustZoom(-0.25)}>
             −
           </button>
-          <button
-            aria-label="Zoom in"
-            onClick={() => scale(Math.min(4, zoom + 0.25))}
-          >
+          <button aria-label="Zoom in" onClick={() => adjustZoom(0.25)}>
             +
           </button>
         </div>
+        {sphere && failed && (
+          <span className="earth-note" role="status">
+            Terrain unavailable · Vector map
+          </span>
+        )}
+        {sphere && relief && night && (
+          <a className="earth-note" href={asset("/credits.html")}>
+            NASA Black Marble · 2016
+          </a>
+        )}
         <svg
           viewBox="0 0 900 640"
           className="earth"
@@ -266,7 +305,14 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
           {sphere && (
             <path d={path({ type: "Sphere" }) || ""} fill="url(#rim)" />
           )}
-          {sphere && relief && <Relief center={center} zoom={zoom} />}
+          {sphere && relief && (
+            <Relief
+              center={center}
+              zoom={zoom}
+              night={night}
+              unavailable={fallback}
+            />
+          )}
           {selected && origin && (
             <path
               d={
@@ -313,7 +359,9 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
                               : "#ef8073"
                         : v.id === id
                           ? "#ffb17a"
-                          : "#ffe6c1"
+                          : sphere && relief && night
+                            ? "#72e0ff"
+                            : "#ffe6c1"
                     }
                     stroke="#384c42"
                   />
