@@ -135,23 +135,27 @@ export function App({ places }: { places: Place[] }) {
       )
       .map((r) => r.id),
   );
-  const found = page !== "catalog" ? [] : places.filter(
-    (p) =>
-      (!query.where ||
-        [p.name, p.country, ...p.sights, ...p.tags]
-          .join(" ")
-          .toLocaleLowerCase()
-          .includes(query.where.toLocaleLowerCase().trim())) &&
-      matches(p, collection) &&
-      (!query.type || p.tags.includes(query.type)) &&
-      (!query.visaFree || p.visa === "Visa-free" || p.iso === "RU") &&
-      (!query.temp ||
-        (!!p.climate &&
-          Math.abs(p.climate.months[monthFor(query)] - Number(query.temp)) <=
-            5)) &&
-      (!requiresRoute || routeIds.has(p.id)) &&
-      allowed(p),
-  );
+  const found =
+    page !== "catalog"
+      ? []
+      : places.filter(
+          (p) =>
+            (!query.where ||
+              [p.name, p.country, ...p.sights, ...p.tags]
+                .join(" ")
+                .toLocaleLowerCase()
+                .includes(query.where.toLocaleLowerCase().trim())) &&
+            matches(p, collection) &&
+            (!query.type || p.tags.includes(query.type)) &&
+            (!query.visaFree || p.visa === "Visa-free" || p.iso === "RU") &&
+            (!query.temp ||
+              (!!p.climate &&
+                Math.abs(
+                  p.climate.months[monthFor(query)] - Number(query.temp),
+                ) <= 5)) &&
+            (!requiresRoute || routeIds.has(p.id)) &&
+            allowed(p),
+        );
   if (sort === "Name") found.sort((a, b) => a.name.localeCompare(b.name, "en"));
   if (sort === "Closest temperature")
     found.sort(
@@ -304,7 +308,7 @@ export function App({ places }: { places: Place[] }) {
           </button>
         </div>
       </header>
-      <main key={route} data-country={place?.iso}>
+      <main key={route} data-country={page === "country" ? param : place?.iso}>
         {isHome ? (
           <>
             <Panorama reduce={reduce} />
@@ -412,7 +416,10 @@ export function App({ places }: { places: Place[] }) {
                     Open globe <Icon name="arrow" />
                   </span>
                 </div>
-                <img src={asset("/media/orbit-japan.webp")} alt="Earth relief" />
+                <img
+                  src={asset("/media/orbit-japan.webp")}
+                  alt="Earth relief"
+                />
               </a>
               <Collections
                 places={places}

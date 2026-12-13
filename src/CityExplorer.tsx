@@ -211,7 +211,7 @@ export default function CityExplorer({ q }: { q: Query }) {
     <article className="city-explorer">
       <section className="ce-cover">
         <img
-          src={asset("/media/destinations/g-vladivostok.webp")}
+          src={asset("/media/vladivostok-wide.webp")}
           alt="Golden Bridge in Vladivostok"
         />
         <div className="ce-cover-copy">

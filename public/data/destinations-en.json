@@ -270,20 +270,20 @@
       "Nature"
     ],
     "source": "https://en.wikivoyage.org/wiki/Bergen",
-    "image": "/media/destinations/bergen.webp",
-    "credit": "patano",
-    "license": "CC BY-SA 3.0",
-    "photoSource": "https://commons.wikimedia.org/wiki/File:Bergen_in_N%C3%B8stet_-_panoramio.jpg",
+    "image": "/media/destinations/g-bergen.webp",
+    "credit": "TomasEE",
+    "license": "CC BY 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Bergen_panorama_at_night_-_panoramio_%281%29.jpg",
     "food": "Try fish soup with bread or a waffle with brown cheese.",
     "tip": "Check ferry timetables and daylight hours before setting off along a fjord.",
     "countryGuide": "https://en.wikivoyage.org/wiki/Norway",
     "gallery": [
       {
-        "image": "/media/destinations/g-bergen.webp",
-        "credit": "TomasEE",
-        "license": "CC BY 3.0",
-        "photoSource": "https://commons.wikimedia.org/wiki/File:Bergen_panorama_at_night_-_panoramio_%281%29.jpg",
-        "source": "https://en.wikipedia.org/wiki/Bergen"
+        "image": "/media/destinations/bergen.webp",
+        "credit": "patano",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Bergen_in_N%C3%B8stet_-_panoramio.jpg",
+        "source": "https://en.wikivoyage.org/wiki/Bergen"
       }
     ]
   },
@@ -486,20 +486,20 @@
       "Cities"
     ],
     "source": "https://en.wikivoyage.org/wiki/Vladivostok",
-    "image": "/media/destinations/vladivostok.webp",
-    "credit": "Marc Heiden - User: (WT-shared) Gorilla Jones at wts wikivoyage",
-    "license": "CC BY-SA 3.0",
-    "photoSource": "https://commons.wikimedia.org/wiki/File:Memorial_to_the_Fighters_for_the_Soviet_Power_in_the_Far_East_%28Vladivostok%2C_2004%29.jpg",
+    "image": "/media/destinations/g-vladivostok.webp",
+    "credit": "Vyacheslav Bukharov",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Zolotoy_Bridge_%28October_2024%29-0_19.jpg",
     "food": "Look for locally harvested scallops, or try a Korean café near the waterfront.",
     "tip": "Bring a windproof layer to the headlands. On wooded paths, wear long trousers and closed shoes.",
     "countryGuide": "https://en.wikivoyage.org/wiki/Russia",
     "gallery": [
       {
-        "image": "/media/destinations/g-vladivostok.webp",
-        "credit": "Vyacheslav Bukharov",
-        "license": "CC BY-SA 4.0",
-        "photoSource": "https://commons.wikimedia.org/wiki/File:Zolotoy_Bridge_%28October_2024%29-0_19.jpg",
-        "source": "https://en.wikipedia.org/wiki/Vladivostok"
+        "image": "/media/destinations/vladivostok.webp",
+        "credit": "Marc Heiden - User: (WT-shared) Gorilla Jones at wts wikivoyage",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Memorial_to_the_Fighters_for_the_Soviet_Power_in_the_Far_East_%28Vladivostok%2C_2004%29.jpg",
+        "source": "https://en.wikivoyage.org/wiki/Vladivostok"
       }
     ]
   },
@@ -1242,20 +1242,20 @@
       "Active travel"
     ],
     "source": "https://en.wikivoyage.org/wiki/Maafushi",
-    "image": "/media/destinations/maafushi.webp",
-    "credit": "Buiobuione",
+    "image": "/media/destinations/g-maafushi-kaafu-atoll.webp",
+    "credit": "Nicolai Edgar Andersen",
     "license": "CC BY-SA 4.0",
-    "photoSource": "https://commons.wikimedia.org/wiki/File:Maafushi_banner.jpg",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Maafushi-Beach-Maldives.jpg",
     "food": "Start with mas huni, tuna mixed with coconut and onion, served with flatbread.",
     "tip": "On inhabited islands, check designated swimming areas and the last boat back.",
     "countryGuide": "https://en.wikivoyage.org/wiki/Maldives",
     "gallery": [
       {
-        "image": "/media/destinations/g-maafushi-kaafu-atoll.webp",
-        "credit": "Nicolai Edgar Andersen",
+        "image": "/media/destinations/maafushi.webp",
+        "credit": "Buiobuione",
         "license": "CC BY-SA 4.0",
-        "photoSource": "https://commons.wikimedia.org/wiki/File:Maafushi-Beach-Maldives.jpg",
-        "source": "https://en.wikipedia.org/wiki/Maafushi_%28Kaafu_Atoll%29"
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Maafushi_banner.jpg",
+        "source": "https://en.wikivoyage.org/wiki/Maafushi"
       }
     ]
   },
@@ -1566,19 +1566,19 @@
       "Active travel"
     ],
     "source": "https://en.wikipedia.org/wiki/Dilijan",
-    "image": "/media/destinations/dilijan.webp",
-    "credit": "See above.",
-    "license": "CC BY-SA 3.0",
-    "photoSource": "https://commons.wikimedia.org/wiki/File:Dilijan_mix_new.jpg",
+    "image": "/media/destinations/g-dilijan.webp",
+    "credit": "Radosław Botev",
+    "license": "CC BY 3.0 pl",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Sharambeyan_Street_Dilijan_Armenia.jpg",
     "food": "Try grilled vegetables and khorovats wrapped in lavash.",
     "tip": "Bring a layer for hilltop monasteries and check access to remote sites.",
     "countryGuide": "https://en.wikivoyage.org/wiki/Armenia",
     "gallery": [
       {
-        "image": "/media/destinations/g-dilijan.webp",
-        "credit": "Radosław Botev",
-        "license": "CC BY 3.0 pl",
-        "photoSource": "https://commons.wikimedia.org/wiki/File:Sharambeyan_Street_Dilijan_Armenia.jpg",
+        "image": "/media/destinations/dilijan.webp",
+        "credit": "See above.",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Dilijan_mix_new.jpg",
         "source": "https://en.wikipedia.org/wiki/Dilijan"
       }
     ]
@@ -3654,19 +3654,19 @@
       "Nature"
     ],
     "source": "https://en.wikipedia.org/wiki/Zermatt",
-    "image": "/media/destinations/zermatt.webp",
-    "credit": "Chensiyuan",
+    "image": "/media/destinations/g-zermatt.webp",
+    "credit": "chensiyuan",
     "license": "CC BY-SA 4.0",
-    "photoSource": "https://commons.wikimedia.org/wiki/File:1_zermatt_evening_2022.jpg",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:1_matterhorn_panorama_2012.jpg",
     "food": "Try rösti or share a pot of fondue in an Alpine town.",
     "tip": "Check the final cable car descent and the trail status in the morning.",
     "countryGuide": "https://en.wikivoyage.org/wiki/Switzerland",
     "gallery": [
       {
-        "image": "/media/destinations/g-zermatt.webp",
-        "credit": "chensiyuan",
+        "image": "/media/destinations/zermatt.webp",
+        "credit": "Chensiyuan",
         "license": "CC BY-SA 4.0",
-        "photoSource": "https://commons.wikimedia.org/wiki/File:1_matterhorn_panorama_2012.jpg",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:1_zermatt_evening_2022.jpg",
         "source": "https://en.wikipedia.org/wiki/Zermatt"
       }
     ]
@@ -5382,19 +5382,19 @@
       "Culture"
     ],
     "source": "https://en.wikipedia.org/wiki/Bath%2C_Somerset",
-    "image": "/media/destinations/bath-somerset.webp",
-    "credit": "Diliff",
-    "license": "CC BY-SA 3.0",
-    "photoSource": "https://commons.wikimedia.org/wiki/File:Roman_Baths_in_Bath_Spa%2C_England_-_July_2006.jpg",
+    "image": "/media/destinations/g-bath-somerset.webp",
+    "credit": "Anthony Parkes",
+    "license": "CC BY-SA 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:The_Sir_William_Pulteney_at_Pulteney_Weir_-_Bath_-_geograph.org.uk_-_8178388.jpg",
     "food": "Try a savoury pie or fish and chips by the coast.",
     "tip": "Check Sunday rail works and tide times for coastal walks.",
     "countryGuide": "https://en.wikivoyage.org/wiki/United_Kingdom",
     "gallery": [
       {
-        "image": "/media/destinations/g-bath-somerset.webp",
-        "credit": "Anthony Parkes",
-        "license": "CC BY-SA 2.0",
-        "photoSource": "https://commons.wikimedia.org/wiki/File:The_Sir_William_Pulteney_at_Pulteney_Weir_-_Bath_-_geograph.org.uk_-_8178388.jpg",
+        "image": "/media/destinations/bath-somerset.webp",
+        "credit": "Diliff",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Roman_Baths_in_Bath_Spa%2C_England_-_July_2006.jpg",
         "source": "https://en.wikipedia.org/wiki/Bath%2C_Somerset"
       }
     ]

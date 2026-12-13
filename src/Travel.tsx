@@ -1,3 +1,4 @@
+import { wideCover } from "./assets";
 import { AirfareLookup } from "./AirfareLookup";
 import { useTransport } from "./transport";
 import { arrivals, originFor, originLabel, originKey } from "./airports";
@@ -257,7 +258,7 @@ export function Guide({
             ? {
                 backgroundImage:
                   'linear-gradient(0deg,#101d20cf,transparent 95%),url("' +
-                  photo(p) +
+                  wideCover(p) +
                   '")',
               }
             : undefined

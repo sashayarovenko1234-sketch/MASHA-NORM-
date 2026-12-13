@@ -52,13 +52,18 @@ a{color:#86442f}td,th{padding:10px 6px;text-align:left;border-bottom:1px solid #
 The Lake Como film is an excerpt from
 <a href="https://commons.wikimedia.org/wiki/File:Como_MVI_1266.webm">Como MVI 1266 by Deror avi</a>.
 The resized, silent excerpt is shared under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+<p>The wide Vladivostok cover is a resized WebP of
+<a href="https://commons.wikimedia.org/wiki/File:Zolotoy_Bridge_(October_2024)-0_19.jpg">Zolotoy Bridge by Vyacheslav Bukharov</a>,
+shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+<p>The wider covers use resized copies of <a href="https://commons.wikimedia.org/wiki/File:Fuji_Kawaguchi_357.JPG">Fuji Kawaguchi by Marion &amp; Christoph Aistleitner</a> (CC0)
+and <a href="https://commons.wikimedia.org/wiki/File:Maafushi-Beach-Maldives.jpg">Maafushi Beach by Nicolai Edgar Andersen</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</p>
 <h2>Maps and travel data</h2>
 <ul>
 <li>The Vladivostok coastline is clipped and simplified from the
 <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/">Natural Earth 1:10m land polygons</a>.
 The globe uses <a href="https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-2/">Natural Earth II relief</a>.
 Night imagery comes from <a href="https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg">NASA Earth Observatory, Black Marble 2016</a>, using Suomi NPP VIIRS data. Resampled to WebP and shaded for display. This historical composite does not show current conditions.
-Both datasets are in the <a href="https://www.naturalearthdata.com/about/terms-of-use/">public domain</a>.</li>
+Both Natural Earth datasets are in the <a href="https://www.naturalearthdata.com/about/terms-of-use/">public domain</a>.</li>
 <li>City names come from <a href="https://api.travelpayouts.com/data/en/cities.json">Travelpayouts</a>.
 Airport locations come from the <a href="https://ourairports.com/data/">OurAirports public-domain dataset</a>.</li>
 <li>Monthly climate data comes from <a href="https://power.larc.nasa.gov/">NASA POWER</a>.

@@ -292,3 +292,24 @@ a.country-source {
     font-size: 0.72rem;
   }
 }
+.country-cover::after {
+  background:
+    linear-gradient(90deg, #04111be0, transparent 76%),
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--destination) 70%, #08131d) 0%,
+      transparent 52%
+    );
+}
+.country-profile h2::before {
+  display: block;
+  content: "";
+  width: 2.2em;
+  height: 4px;
+  margin-bottom: 0.45em;
+  background: var(--destination);
+}
+[data-theme="dark"] .country-profile h2::before {
+  background: color-mix(in srgb, var(--destination), white 50%);
+}
+main[data-country="JP"] .country-cover > img { object-position: center 26%; }

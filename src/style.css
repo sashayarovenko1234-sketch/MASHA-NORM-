@@ -1398,24 +1398,6 @@ th h3 {
   color: var(--accent);
   margin-top: 5px;
 }
-main[data-country="JP"] {
-  --destination: #9a4939;
-}
-main[data-country="NO"] {
-  --destination: #386566;
-}
-main[data-country="IT"] {
-  --destination: #925e36;
-}
-main[data-country="MV"] {
-  --destination: #247575;
-}
-main[data-country="AE"] {
-  --destination: #8a6935;
-}
-main[data-country="CH"] {
-  --destination: #3e6650;
-}
 .guide-layout .primary {
   background: var(--destination, #944631);
 }

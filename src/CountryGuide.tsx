@@ -1,3 +1,4 @@
+import { wideCover } from "./assets";
 import { useState } from "react";
 import { monthFor, rub, type Place, type Query } from "./model";
 import "./country.css";
@@ -127,7 +128,9 @@ function scale(label: string, count: number, total: number) {
   );
 }
 function CountryPage({ cities, q }: { cities: Place[]; q: Query }) {
-  const hero = cities.find((p) => p.id === "vladivostok") ?? cities[0];
+  const hero =
+    cities.find((p) => p.id === "vladivostok" || p.id === "maafushi") ??
+    cities[0];
   const initialMonth = monthFor(q);
   const [month, setMonth] = useState(
     initialMonth >= 0 && initialMonth < 12
@@ -196,7 +199,7 @@ function CountryPage({ cities, q }: { cities: Place[]; q: Query }) {
     <article className="country-page" aria-label="Country guide">
       <section className="country-cover">
         <img
-          src={hero.image}
+          src={wideCover(hero)}
           alt={hero.name + ", " + hero.country}
           fetchPriority="high"
         />

@@ -2,6 +2,7 @@ import { asset } from "./assets";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./style.css";
+import "./palettes.css";
 import type { Place } from "./model";
 const root = createRoot(document.getElementById("root")!);
 async function start() {

@@ -91,3 +91,9 @@ python3 scripts/check-airfares.py
 ## GitHub Pages
 
 В репозитории MASHA-NORM- GitHub Pages публикует корень ветки main. Исходный HTML находится в src/index.html. Перед отправкой изменений выполните `npm run build:pages` и добавьте в коммит корневой index.html и каталог site-assets вместе с изменениями исходников и public. GitHub автоматически публикует содержимое ветки. Статическая версия использует ссылки на поиск билетов. Запросы к серверу Python и локальной SQLite доступны при запуске через npm start.
+
+## Сборка для локального запуска
+
+После `npm run build` выполните `python3 scripts/package-local.py`. Архив ATLAS-TRAVEL-EN-local.zip появится рядом с каталогом проекта. Чтобы выбрать другой путь, передайте его первым аргументом. В архив входят собранный сайт, локальный сервер, стартовый файл Windows и данные для работы без сети.
+
+Для проверки обложек нужен Python с Pillow. Команда `python3 scripts/check-photos.py` заново рассчитывает src/palettes.css из локальных фотографий и проверяет контраст акцентов на белом фоне. Тесты Playwright в scripts/check-covers.py, scripts/check-motion.py, scripts/check-panoramas.py и scripts/check-earth.py по умолчанию используют запущенный сервер на порту 3048.
