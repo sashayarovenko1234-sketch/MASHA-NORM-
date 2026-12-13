@@ -1,4 +1,4 @@
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import sys, shutil, os
 url=sys.argv[1]
 with sync_playwright() as pw:
@@ -14,8 +14,7 @@ with sync_playwright() as pw:
   print(p.title(),flush=True)
   p.wait_for_function("document.querySelector('.curated img').naturalWidth>0")
   p.get_by_role('button',name='Search',exact=True).click()
-  p.locator('.grid .card').first.wait_for()
-  assert p.locator('.grid .card').count()==150
+  expect(p.locator('.grid .card')).to_have_count(150)
   p.goto(url+'#city/vladivostok')
   p.get_by_role('button',name='Map',exact=True).click()
   assert p.locator('.ce-marker').count()==14

@@ -1532,3 +1532,21 @@ main[data-country="CH"] {
   align-items: center;
   gap: 10px;
 }
+
+/* Atlas 2 · Desktop foundations */
+:root {
+  --title-size: clamp(72px, 6.25vw, 196px);
+  --nav-size: clamp(14px, .94vw, 22px);
+  --caption-size: clamp(11px, .73vw, 17px);
+  --glide: cubic-bezier(.2,.7,.25,1);
+}
+@media (min-width: 1200px) {
+  header { height: clamp(76px, 5vw, 118px); }
+  header nav a, .saved-link { font-size: var(--nav-size); }
+  .eyebrow { font-size: var(--caption-size); letter-spacing: .15em; }
+  .brand { font-size: clamp(21px, 1.33vw, 32px); }
+  .brand svg { width: 1.55em; height: 1.55em; }
+  .searchbar:focus-within { box-shadow: 0 14px 42px #0f211422; }
+}
+:focus-visible { outline: 2px solid var(--accent); }
+.over :focus-visible, .hero :focus-visible { outline-color: white; }
