@@ -1,4 +1,4 @@
-import{r as U,a as t3,j as S,d as r3,o as i3,I as o3,c as a3}from"./index-Da1uU3xj.js";const l3=`attribute vec2 position;
+import{r as U,a as t3,j as S,d as r3,o as i3,I as o3,c as a3}from"./index-Di1UmwBX.js";const l3=`attribute vec2 position;
 varying vec2 view;
 void main(){view=position;gl_Position=vec4(position,0.,1.);}`,s3=`precision highp float;
 varying vec2 view;

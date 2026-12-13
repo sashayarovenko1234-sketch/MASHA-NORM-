@@ -1,0 +1,60 @@
+{
+  "url": "http://127.0.0.1:3048/",
+  "playwright": "1.62.0",
+  "captures": [
+    {
+      "screen": [
+        1920,
+        1080
+      ],
+      "status": 200,
+      "title": "The world is closer than you think — ATLAS TRAVEL",
+      "heading": "The world is closer\nthan you think.",
+      "widths": {
+        "viewport": 1920,
+        "document": 1920
+      },
+      "screenshot": "home-1920x1080.png",
+      "bytes": 1881379,
+      "cdp_metrics": {
+        "Nodes": 1858,
+        "LayoutCount": 4,
+        "ScriptDuration": 0.136508,
+        "TaskDuration": 0.68113,
+        "JSHeapUsedSize": 3992264
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "http_errors": [],
+      "request_failures": []
+    },
+    {
+      "screen": [
+        1366,
+        768
+      ],
+      "status": 200,
+      "title": "The world is closer than you think — ATLAS TRAVEL",
+      "heading": "The world is closer\nthan you think.",
+      "widths": {
+        "viewport": 1366,
+        "document": 1366
+      },
+      "screenshot": "home-1366x768.png",
+      "bytes": 1036853,
+      "cdp_metrics": {
+        "Nodes": 1858,
+        "LayoutCount": 4,
+        "ScriptDuration": 0.173739,
+        "TaskDuration": 0.653981,
+        "JSHeapUsedSize": 3967532
+      },
+      "console_errors": [],
+      "page_errors": [],
+      "http_errors": [],
+      "request_failures": []
+    }
+  ],
+  "browser": "Chrome/156.0.8078.79",
+  "protocol": "1.3"
+}

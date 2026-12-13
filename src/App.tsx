@@ -165,7 +165,7 @@ export function App({ places }: { places: Place[] }) {
       )
       .map((r) => r.id),
   );
-  const found = places.filter(
+  const found = page !== "catalog" ? [] : places.filter(
     (p) =>
       (!query.where ||
         [p.name, p.country, ...p.sights, ...p.tags]

@@ -28,6 +28,7 @@ export function Collections({
   const results = useMemo(() => {
     const preferredTemperature = Number(q.temp || 22);
     const a = places.map((p) => {
+      if (!fromCosts) return { p, amount: null };
       const c = costs(p.id, q.tier, q);
       return {
         p,

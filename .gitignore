@@ -5,3 +5,4 @@ dist/
 __pycache__/
 
 pages-build/
+qa/metrics/
