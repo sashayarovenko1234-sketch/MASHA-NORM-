@@ -1,7 +1,7 @@
 import { asset } from "./assets";
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import places from "./data/vladivostok-places.json";
-import coast from "./data/vladivostok-coast.json";
+const CityMap = lazy(() => import("./CityMap"));
 import { read, save, type Query } from "./model";
 import { Icon } from "./Icon";
 import "./city-explorer.css";
@@ -14,134 +14,26 @@ const categories = [
   ["culture", "Culture"],
   ["photo-spots", "Photo spots"],
   ["nightlife", "Nightlife"],
+  ["shopping", "Shopping"],
 ];
 type Stop = (typeof places)[number];
 const categoryName = (key: string) =>
   categories.find(([id]) => id === key)?.[1] ?? key;
 const stopNumber = (p: Stop) => String(places.indexOf(p) + 1).padStart(2, "0");
-const vx = (longitude: number) => (longitude - 131.78) * 1580;
-const vy = (latitude: number) => (43.25 - latitude) * 2170;
-
-function CityMap({
-  stops,
-  active,
-  select,
-}: {
-  stops: Stop[];
-  active: Stop;
-  select: (p: Stop) => void;
-}) {
-  // Clustered downtown venues share addresses. Displace label centres, retaining true anchors.
-  const markers: {
-    x: number;
-    y: number;
-    ax: number;
-    ay: number;
-    stop: Stop;
-  }[] = [];
-  for (const stop of stops) {
-    const ax = vx(stop.lon),
-      ay = vy(stop.lat);
-    let x = ax,
-      y = ay;
-    for (
-      let i = 1;
-      markers.some((m) => Math.hypot(m.x - x, m.y - y) < 30) && i < 80;
-      i++
-    ) {
-      const r = 9 * Math.sqrt(i);
-      x = ax + r * Math.cos(i * 2.4);
-      y = ay + r * Math.sin(i * 2.4);
-    }
-    markers.push({ x, y, ax, ay, stop });
-  }
-  return (
-    <figure className="ce-map">
-      <svg
-        viewBox="0 0 616 478"
-        aria-label="Map of Vladivostok and the surrounding bays"
-      >
-        <defs>
-          <pattern
-            id="ce-grid"
-            width="62"
-            height="48"
-            patternUnits="userSpaceOnUse"
-          >
-            <path
-              d="M62 0H0V48"
-              fill="none"
-              stroke="#719993"
-              strokeWidth=".6"
-            />
-          </pattern>
-        </defs>
-        <rect width="616" height="478" fill="#204b50" />
-        {coast.map((polygon, i) => (
-          <polygon
-            key={i}
-            points={polygon.map(([x, y]) => vx(x) + "," + vy(y)).join(" ")}
-            fill="#c6d0b1"
-            stroke="#e8e4c9"
-            strokeWidth="1.5"
-          />
-        ))}
-        <rect
-          width="616"
-          height="478"
-          fill="url(#ce-grid)"
-          pointerEvents="none"
-        />
-        <g className="ce-chart-type" fill="#e1e9d8">
-          <text x="19" y="207" transform="rotate(-78 19 207)">
-            AMUR BAY
-          </text>
-          <text x="425" y="392">
-            USSURI BAY
-          </text>
-        </g>
-        {markers.map(({ x, y, ax, ay, stop }) => (
-          <g key={stop.id} pointerEvents="none" aria-hidden="true">
-            <line x1={ax} y1={ay} x2={x} y2={y} stroke="#453c2c" />
-            <circle cx={ax} cy={ay} r="2" fill="#453c2c" />
-          </g>
-        ))}
-        {markers.map(({ x, y, stop }) => (
-          <g
-            key={stop.id}
-            className="ce-marker"
-            role="button"
-            tabIndex={0}
-            aria-label={"Show " + stop.name}
-            aria-pressed={active.id === stop.id}
-            onClick={() => select(stop)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                select(stop);
-              }
-            }}
-          >
-            <circle
-              className="ce-disc"
-              cx={x}
-              cy={y}
-              r={active.id === stop.id ? 14 : 12}
-            />
-            <text x={x} y={y + 4} textAnchor="middle">
-              {stopNumber(stop)}
-            </text>
-            <title>{stop.name}</title>
-          </g>
-        ))}
-      </svg>
-      <figcaption>
-        Coastline: Natural Earth · Select a numbered place
-      </figcaption>
-    </figure>
-  );
-}
-
+const photos: Record<string, number> = {
+  "railway-station": 1,
+  "vladivostok-funicular": 2,
+  "gum-kunst-albers": 5,
+  "nicholas-arch": 6,
+  "golden-bridge": 7,
+  "millionka-quarter": 8,
+  "golden-horn": 9,
+};
+const photoURL = (p: Stop) =>
+  asset("/media/vladivostok/" + photos[p.id] + ".webp");
+const gallery = Object.keys(photos).map(
+  (id) => places.find((p) => p.id === id)!,
+);
 function DayPicker({ stop, q }: { stop: Stop; q: Query }) {
   const key = "plan/vladivostok";
   const plan = read<{ date: string; days: string[] } | null>(key, null);
@@ -191,7 +83,7 @@ function DayPicker({ stop, q }: { stop: Stop; q: Query }) {
 }
 export default function CityExplorer({ q }: { q: Query }) {
   const [category, filter] = useState("all");
-  const [view, setView] = useState<"list" | "map">("list");
+  const [view, setView] = useState<"list" | "map" | "gallery">("list");
   const [selected, select] = useState(
     () =>
       places.find(
@@ -200,13 +92,33 @@ export default function CityExplorer({ q }: { q: Query }) {
           new URLSearchParams(location.hash.split("?")[1]).get("place"),
       ) ?? places[0],
   );
-  const filtered =
-    category === "all" ? places : places.filter((p) => p.category === category);
-  const chooseCategory = (key: string) => {
-    filter(key);
-    if (key !== "all" && selected.category !== key)
-      select(places.find((p) => p.category === key)!);
+  const [term, search] = useState("");
+  const [setting, setSetting] = useState("");
+  const query = term.toLowerCase().trim();
+  const filtered = places.filter(
+    (p) =>
+      (category === "all" || p.category === category) &&
+      (!setting || p.setting === setting) &&
+      (!query ||
+        [p.name, p.area, p.description, categoryName(p.category)]
+          .join(" ")
+          .toLowerCase()
+          .includes(query)),
+  );
+  const active = filtered.includes(selected) ? selected : filtered[0];
+  const reset = () => {
+    filter("all");
+    search("");
+    setSetting("");
   };
+  function openPhoto(p: Stop) {
+    reset();
+    select(p);
+    setView("list");
+    requestAnimationFrame(() =>
+      document.querySelector(".ce-layout")?.scrollIntoView({ block: "start" }),
+    );
+  }
   return (
     <article className="city-explorer">
       <section className="ce-cover">
@@ -226,87 +138,197 @@ export default function CityExplorer({ q }: { q: Query }) {
       <div className="ce-content">
         <div className="ce-section-title">
           <div>
-            <p className="eyebrow">City field guide</p>
+            <p className="eyebrow">City field guide · {places.length} stops</p>
             <h2>Places to explore</h2>
           </div>
           <div className="ce-tabs">
-            {(["list", "map"] as const).map((v) => (
+            {(["list", "map", "gallery"] as const).map((v) => (
               <button
                 key={v}
                 aria-pressed={view === v}
                 onClick={() => setView(v)}
               >
-                {v === "list" ? "List" : "Map"}
+                {v === "list" ? "List" : v === "map" ? "Map" : "Gallery"}
               </button>
             ))}
           </div>
         </div>
-        <div className="ce-filters" aria-label="Place categories">
-          {[["all", "All places"], ...categories].map(([key, label]) => (
-            <button
-              key={key}
-              aria-pressed={category === key}
-              onClick={() => chooseCategory(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="ce-layout">
-          {view === "map" ? (
-            <CityMap stops={filtered} active={selected} select={select} />
-          ) : (
-            <div className="ce-place-list" aria-label="Places">
-              {filtered.map((p) => (
+        {view === "gallery" ? (
+          <section className="ce-gallery" aria-label="Photographed places">
+            {gallery.map((p) => (
+              <button key={p.id} onClick={() => openPhoto(p)}>
+                <img src={photoURL(p)} alt="" loading="lazy" />
+                <span>
+                  <small>{categoryName(p.category)}</small>
+                  {p.name}
+                </span>
+              </button>
+            ))}
+          </section>
+        ) : (
+          <>
+            <div className="ce-tools">
+              <input
+                type="search"
+                aria-label="Search places in Vladivostok"
+                placeholder="Search by name, area or activity"
+                value={term}
+                onChange={(e) => search(e.target.value)}
+              />
+              <select
+                aria-label="Setting"
+                value={setting}
+                onChange={(e) => setSetting(e.target.value)}
+              >
+                <option value="">All settings</option>
+                <option>Outdoors</option>
+                <option>Indoors</option>
+                <option value="Mixed">Indoor &amp; outdoor</option>
+              </select>
+              <span role="status">
+                {filtered.length} of {places.length} places
+              </span>
+              <button
+                className="under"
+                onClick={reset}
+                disabled={!term && !setting && category === "all"}
+              >
+                Reset filters
+              </button>
+            </div>
+            <div className="ce-filters" aria-label="Place categories">
+              {[["all", "All places"], ...categories].map(([key, label]) => (
                 <button
-                  key={p.id}
-                  aria-pressed={selected.id === p.id}
-                  onClick={() => select(p)}
+                  key={key}
+                  aria-pressed={category === key}
+                  onClick={() => filter(key)}
                 >
-                  <span className="ce-no">{stopNumber(p)}</span>
-                  <span>
-                    {p.name}
-                    <small>
-                      {categoryName(p.category)} · {p.area}
-                    </small>
-                  </span>
-                  <Icon name="arrow" size={18} />
+                  {label}
                 </button>
               ))}
             </div>
-          )}
-          <section className="ce-details" aria-live="polite">
-            <div className="ce-details-top">
-              <span>{categoryName(selected.category)}</span>
-              <span>
-                {stopNumber(selected)} / {places.length}
-              </span>
-            </div>
-            <h3>{selected.name}</h3>
-            <p>{selected.description}</p>
-            <dl>
-              {[
-                ["When to go", selected.season],
-                ["What to bring", selected.pack],
-                ["Costs & access", selected.fees],
-              ].map(([l, v]) => (
-                <div key={l}>
-                  <dt>{l}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <DayPicker stop={selected} q={q} />
-            <a
-              className="under"
-              href={selected.source}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {selected.sourceLabel} ↗
-            </a>
-          </section>
-        </div>
+            {!active ? (
+              <p className="empty">
+                No places match these filters. Try another area or reset the
+                filters.
+              </p>
+            ) : (
+              <div className="ce-layout">
+                {view === "map" ? (
+                  <Suspense fallback={<p>Loading city map…</p>}>
+                    <CityMap stops={filtered} active={active} select={select} />
+                  </Suspense>
+                ) : (
+                  <div
+                    className="ce-place-list"
+                    aria-label="Places"
+                    ref={(el) => {
+                      if (el) {
+                        const b = el.querySelector<HTMLElement>(
+                          "[aria-pressed=true]",
+                        );
+                        if (
+                          b &&
+                          (b.offsetTop < el.scrollTop ||
+                            b.offsetTop + b.offsetHeight >
+                              el.scrollTop + el.clientHeight)
+                        )
+                          el.scrollTop = b.offsetTop;
+                      }
+                    }}
+                  >
+                    {filtered.map((p) => (
+                      <button
+                        key={p.id}
+                        aria-pressed={active.id === p.id}
+                        onClick={() => select(p)}
+                      >
+                        <span className="ce-no">{stopNumber(p)}</span>
+                        <span>
+                          {p.name}
+                          <small>
+                            {categoryName(p.category)} · {p.area}
+                          </small>
+                        </span>
+                        <Icon name="arrow" size={18} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <section className="ce-details" aria-live="polite">
+                  <div className="ce-details-top">
+                    <span>{categoryName(active.category)}</span>
+                    <span>
+                      {stopNumber(active)} / {places.length}
+                    </span>
+                  </div>
+                  {photos[active.id] && (
+                    <img
+                      className="ce-photo"
+                      key={active.id}
+                      src={photoURL(active)}
+                      alt={active.name}
+                    />
+                  )}
+                  <h3>{active.name}</h3>
+                  <div className="ce-meta">
+                    {active.area} · {active.setting}
+                  </div>
+                  <p>{active.description}</p>
+                  <dl>
+                    {[
+                      ["When to go", active.season],
+                      ["What to bring", active.pack],
+                      ["Costs & access", active.fees],
+                    ].map(([l, v]) => (
+                      <div key={l}>
+                        <dt>{l}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <DayPicker stop={active} q={q} />
+                  <div className="ce-links">
+                    <a
+                      href={
+                        "https://www.openstreetmap.org/?mlat=" +
+                        active.lat +
+                        "&mlon=" +
+                        active.lon +
+                        "#map=17/" +
+                        active.lat +
+                        "/" +
+                        active.lon
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Open location ↗
+                    </a>
+                    <a href={"#city/vladivostok?place=" + active.id}>
+                      Permalink
+                    </a>
+                    <a
+                      className="under"
+                      href={active.source}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {active.sourceLabel} ↗
+                    </a>
+                  </div>
+                </section>
+              </div>
+            )}
+          </>
+        )}
+        <p className="ce-credits">
+          Check current opening hours, admission and access with the venue
+          before setting out.{" "}
+          <a href={asset("/credits.html#vladivostok")}>
+            Photo and map credits ↗
+          </a>
+        </p>
         <div className="ce-next">
           <a href="#place/vladivostok">
             Vladivostok travel guide <Icon name="arrow" />

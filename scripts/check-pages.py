@@ -17,7 +17,8 @@ with sync_playwright() as pw:
   expect(p.locator('.grid .card')).to_have_count(150)
   p.goto(url+'#city/vladivostok')
   p.get_by_role('button',name='Map',exact=True).click()
-  assert p.locator('.ce-marker').count()==14
+  p.locator('.ce-marker').first.wait_for()
+  assert sum(map(int,p.locator('.ce-marker').evaluate_all('els=>els.map(e=>e.dataset.count)')))==105
   p.wait_for_function("document.querySelector('.ce-cover img').naturalWidth>0")
   p.goto(url+'#place/japan')
   p.locator('.guide-hero').wait_for()
@@ -27,7 +28,7 @@ with sync_playwright() as pw:
   p.locator('h1').get_by_text('Photography and sources').wait_for()
   p.locator('main a').first.click()
   p.locator('.curated .card').first.wait_for()
-  print('Home, 150 destinations, map, 14 markers, photos, guide, globe, credits OK')
+  print('Home, 150 destinations, map, 105 places, photos, guide, globe, credits OK')
  finally:
   print('Errors',errors[:8])
   b.close()

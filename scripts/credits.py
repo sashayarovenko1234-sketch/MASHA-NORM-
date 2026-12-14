@@ -74,6 +74,18 @@ Confirm the rules for your dates with the destination’s consulate.</li>
 <li>Inter and PT Serif are distributed under the SIL Open Font License.
 <a href="./fonts/Inter-LICENSE.txt">Inter licence</a> · <a href="./fonts/PTSerif-LICENSE.txt">PT Serif licence</a>.</li>
 </ul>
+<h2 id="vladivostok">Vladivostok field guide</h2>
+<p>Wikivoyage contributors · <a href="https://en.wikivoyage.org/wiki/Vladivostok">English guide</a>, <a href="https://ru.wikivoyage.org/wiki/Владивосток">Russian guide</a> and linked heritage listings. Text adaptations under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. See each entry for its source. Locations from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> via OpenFreeMap, ODbL 1.0.</p>
+<p>City photographs from Wikimedia Commons. Resized WebP copies, displayed with responsive cropping, shared under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+<ul>
+<li><a href="https://commons.wikimedia.org/wiki/File:Vladstation.jpg">Vladivostok Railway Station</a> · Marc Heiden (Gorilla Jones)</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Cars_of_the_Vladivostok_funicular.jpg">Funicular</a> · Chakat Rimm</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:RU_Vladivostok_Central_shop.JPG">Central department store</a> · Digr</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:RU_Vladivostok_Triumphal_Arch.JPG">Nicholas Triumphal Arch</a> · Digr</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%BE%D0%BB%D0%BE%D1%82%D0%BE%D0%B9_%D0%BC%D0%BE%D1%81%D1%82%2C_%D0%B8%D1%8E%D0%BB%D1%8C_2013.jpg">Golden Bridge</a> · Daniil Ryzhkov</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Vldv_millionka_fokina5.JPG">Millionka</a> · Dmitry Kiselev</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Center_of_Vladivostok_and_Zolotoy_Rog.jpg">Golden Horn Bay</a> · Vladimir Kobzar</li>
+</ul>
 <h2>Gallery credits</h2>
 <table><thead><tr><th scope="col">Destination and photo</th><th scope="col">Creator and original file</th><th scope="col">Licence</th></tr></thead><tbody>
 """
