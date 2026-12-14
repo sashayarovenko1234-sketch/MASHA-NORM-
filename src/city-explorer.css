@@ -465,4 +465,47 @@
 .ce-map figcaption a {
   text-decoration: underline;
 }
-@media(min-width:851px){.ce-gallery button:last-child{grid-column:1/-1}}
+@media (min-width: 851px) {
+  .ce-gallery button:last-child {
+    grid-column: 1/-1;
+  }
+}
+.ce-navigation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.ce-navigation button {
+  padding: 8px 13px;
+  font-size: 0.86rem;
+}
+.ce-navigation button:nth-last-child(2) {
+  margin-left: auto;
+}
+.ce-navigation button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.ce-group {
+  top: 65px;
+  max-height: 62%;
+}
+.ce-map .ce-zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+.ce-zoomed:active {
+  cursor: grabbing;
+}
+.ce-roads {
+  fill: #26494c;
+  stroke: #fffcf2;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font:
+    500 11px Inter,
+    sans-serif;
+}

@@ -97,3 +97,9 @@ python3 scripts/check-airfares.py
 После `npm run build` выполните `python3 scripts/package-local.py`. Архив ATLAS-TRAVEL-EN-local.zip появится рядом с каталогом проекта. Чтобы выбрать другой путь, передайте его первым аргументом. В архив входят собранный сайт, локальный сервер, стартовый файл Windows и данные для работы без сети.
 
 Для проверки обложек нужен Python с Pillow. Команда `python3 scripts/check-photos.py` заново рассчитывает src/palettes.css из локальных фотографий и проверяет контраст акцентов на белом фоне. Тесты Playwright в scripts/check-covers.py, scripts/check-motion.py, scripts/check-panoramas.py и scripts/check-earth.py по умолчанию используют запущенный сервер на порту 3048.
+
+## Карта Владивостока
+
+Выберите Map и нажмите Centre для перехода к вокзалу или Find on map для выбранной карточки. Перетаскивайте карту мышью, используйте кнопки + и − или стрелки клавиатуры после установки фокуса. Overview возвращает общий вид. Символ × открывает список соседних мест. Карта работает без сети. Подписи улиц охватывают центр. Для точного маршрута по дорогам откройте ссылку Open location.
+
+Подложка public/media/vladivostok/city.svg и подписи src/data/vladivostok-streets.json подготовлены по данным © OpenStreetMap contributors через OpenFreeMap от 22.11.2026, схема OpenMapTiles. Охват на уровнях 10, 12 и 14, геометрия упрощена для локального просмотра. Производные геоданные доступны по [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Фотографии и ссылки на их лицензии перечислены в public/credits.html.

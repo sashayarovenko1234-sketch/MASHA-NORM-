@@ -216,7 +216,12 @@ export default function CityExplorer({ q }: { q: Query }) {
               <div className="ce-layout">
                 {view === "map" ? (
                   <Suspense fallback={<p>Loading city map…</p>}>
-                    <CityMap stops={filtered} active={active} select={select} />
+                    <CityMap
+                      key={JSON.stringify([category, setting, term])}
+                      stops={filtered}
+                      active={active}
+                      select={select}
+                    />
                   </Suspense>
                 ) : (
                   <div
