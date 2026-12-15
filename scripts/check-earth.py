@@ -13,16 +13,16 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda e: errors.append(str(e)))
     def button(name):
         return page.get_by_role('button',name=name,exact=True)
-    page.goto(base+'#map/japan', wait_until='networkidle')
+    with page.expect_response('**/earth-night.webp') as response:
+        page.goto(base+'#map/japan', wait_until='networkidle')
+    assert response.value.ok
     def capture(name):
         page.wait_for_function("document.querySelector('canvas')?.getContext('webgl')?.getError() === 0")
         page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         page.screenshot(path=out/(name+'.jpg'),quality=88)
     page.locator('canvas[data-texture="day"]').wait_for()
     capture('globe-relief')
-    with page.expect_response('**/earth-night.webp') as response:
-        button('Night lights').click()
-    assert response.value.ok
+    button('Night lights').click()
     page.locator('canvas[data-texture="night"]').wait_for()
     expect(page.locator('.earth-note')).to_contain_text('2016')
     capture('globe-night')

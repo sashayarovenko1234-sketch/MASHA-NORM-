@@ -1,141 +1,227 @@
 import { asset } from "./assets";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
+import fragmentSource from "./earth.frag?raw";
 
-// Sample the equirectangular relief at the inverse orthographic projection.
-// The canvas uses the same centre and radius as the SVG markers.
 const vertexSource = `attribute vec2 position;
 varying vec2 view;
 void main(){view=position;gl_Position=vec4(position,0.,1.);}`;
-const fragmentSource = `precision highp float;
-varying vec2 view;
-uniform vec2 centre;
-uniform float zoom;
-uniform sampler2D relief;
-uniform float night;
-const float pi=3.14159265359;
-void main(){
-  vec2 normal=vec2(view.x*450.,view.y*320.-5.)/(270.*zoom);
-  float radius2=dot(normal,normal);
-  if(radius2>=1.){
-    float halo=exp(-19.*(radius2-1.))*.54;
-    gl_FragColor=vec4(vec3(.25,.62,1.)*halo,halo);
-    return;
-  }
-  float z=sqrt(1.-radius2);
-  float c=cos(centre.y),s=sin(centre.y);
-  float lat=asin(normal.y*c+z*s);
-  float lon=centre.x+atan(normal.x,z*c-normal.y*s);
-  vec2 uv=vec2(fract(.5+lon/(2.*pi)),.5-lat/pi);
-  vec3 surface=texture2D(relief,uv).rgb;
-  float light=dot(vec3(normal,z),normalize(vec3(-.6,.6,.8)));
-  vec3 color=surface*(.42+.64*max(0.,light));
-  vec3 dark=surface*vec3(1.,1.15,1.45)+vec3(.006,.026,.046);
-  dark+=vec3(1.,.72,.38)*smoothstep(.15,.55,surface.r)*.52;
-  color=mix(color,dark,night);
-  color+=vec3(.22,.6,1.)*pow(1.-z,3.)*.8;
-  gl_FragColor=vec4(color,1.);
-}`;
 
-export function Relief({
-  center,
-  zoom,
-  night,
-  unavailable,
-}: {
-  night: boolean;
-  unavailable: () => void;
+type Props = {
   center: [number, number];
   zoom: number;
-}) {
+  night: boolean;
+  clouds: boolean;
+  unavailable: () => void;
+};
+const layers = [
+  ["surfaceMap", "day"],
+  ["cityMap", "night"],
+  ["materialMap", "material"],
+  ["vapourMap", "clouds"],
+] as const;
+
+export function Relief(props: Props) {
   const element = useRef<HTMLCanvasElement>(null);
-  const position = useRef({ center, zoom });
-  const redraw = useRef<() => void>(() => {});
-  useEffect(() => {
+  const state = useRef(props);
+  const update = useRef<() => void>(() => {});
+  const { unavailable } = props;
+  useLayoutEffect(() => {
     const canvas = element.current;
     if (!canvas) return;
     const gl = canvas.getContext("webgl", {
       alpha: true,
       antialias: false,
-      powerPreference: "low-power",
+      depth: false,
+      stencil: false,
     });
     if (!gl) return unavailable();
-    function compile(type: number, source: string) {
-      const shader = gl!.createShader(type)!;
-      gl!.shaderSource(shader, source);
-      gl!.compileShader(shader);
-      return shader;
+    let disposed = false,
+      frame = 0,
+      ready = false;
+    const resources: WebGLTexture[] = [];
+    const images: HTMLImageElement[] = [];
+    const program = gl.createProgram(),
+      buffer = gl.createBuffer();
+    let mode = Number(state.current.night),
+      clouds = Number(state.current.clouds);
+    let previous = 0;
+    function fail() {
+      if (!disposed) unavailable();
     }
-    const vertex = compile(gl.VERTEX_SHADER, vertexSource),
-      fragment = compile(gl.FRAGMENT_SHADER, fragmentSource);
-    const program = gl.createProgram()!;
-    gl.attachShader(program, vertex);
-    gl.attachShader(program, fragment);
-    gl.linkProgram(program);
-    gl.deleteShader(vertex);
-    gl.deleteShader(fragment);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      gl.deleteProgram(program);
-      return unavailable();
+    canvas.addEventListener("webglcontextlost", fail);
+    const observer = new ResizeObserver(resize);
+    function resize() {
+      if (!canvas || !ready) return;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.min(
+        2880,
+        Math.max(
+          720,
+          Math.round(
+            Math.min(rect.width, (rect.height * 900) / 640) * devicePixelRatio,
+          ),
+        ),
+      );
+      if (w !== canvas.width) {
+        canvas.width = w;
+        canvas.height = Math.round((w * 640) / 900);
+        update.current();
+      }
     }
-    gl.useProgram(program);
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-      gl.STATIC_DRAW,
-    );
-    const attr = gl.getAttribLocation(program, "position");
-    gl.enableVertexAttribArray(attr);
-    gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0);
-    const texture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const centreLocation = gl.getUniformLocation(program, "centre"),
-      zoomLocation = gl.getUniformLocation(program, "zoom");
-    gl.uniform1f(gl.getUniformLocation(program, "night"), night ? 1 : 0);
-    const bitmap = new Image();
-    bitmap.onerror = unavailable;
-    bitmap.onload = () => {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, bitmap);
-      redraw.current = () => {
-        const { center, zoom } = position.current;
+    function init() {
+      if (!gl || !canvas || !program || !buffer) return fail();
+      for (const [kind, source] of [
+        [gl.VERTEX_SHADER, vertexSource],
+        [gl.FRAGMENT_SHADER, fragmentSource],
+      ] as const) {
+        const shader = gl.createShader(kind);
+        if (!shader) return fail();
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+        gl.deleteShader(shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return fail();
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+        gl.STATIC_DRAW,
+      );
+      const attr = gl.getAttribLocation(program, "position");
+      gl.enableVertexAttribArray(attr);
+      gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0);
+      const loc = (name: string) => gl.getUniformLocation(program, name);
+      const u = {
+        zoom: loc("zoom"),
+        centre: loc("centre"),
+        dusk: loc("dusk"),
+        cloud: loc("cloudAmount"),
+        aa: loc("feather"),
+      };
+      const max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      let loaded = 0;
+      const draw = (now: number) => {
+        frame = 0;
+        if (disposed || !ready) return;
+        const { center, zoom, night, clouds: show } = state.current;
+        const step =
+          document.documentElement.dataset.motion === "off"
+            ? 1
+            : Math.min(1, Math.max(0, now - previous) / 650);
+        const approach = (v: number, target: number) =>
+          v + Math.max(-step, Math.min(step, target - v));
+        mode = approach(mode, Number(night));
+        clouds = approach(clouds, Number(show));
+        previous = now;
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform2f(
-          centreLocation,
+          u.centre,
           (center[0] * Math.PI) / 180,
           (center[1] * Math.PI) / 180,
         );
-        gl.uniform1f(zoomLocation, zoom);
+        gl.uniform1f(u.zoom, zoom);
+        gl.uniform1f(u.dusk, mode);
+        gl.uniform1f(u.cloud, clouds);
+        gl.uniform1f(u.aa, 2.5 / (canvas.width * zoom));
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        if (mode !== Number(night) || clouds !== Number(show))
+          frame = requestAnimationFrame(draw);
+        else {
+          canvas.dataset.texture = night ? "night" : "day";
+          canvas.dataset.clouds = show ? "on" : "off";
+        }
       };
-      redraw.current();
-      canvas.dataset.texture = night ? "night" : "day";
-    };
-    bitmap.src = asset(
-      night ? "/media/earth-night.webp" : "/media/earth-relief.webp",
-    );
+      update.current = () => {
+        if (!ready || frame) return;
+        previous = performance.now();
+        draw(previous);
+      };
+      layers.forEach(([uniform, file], unit) => {
+        const image = new Image();
+        images.push(image);
+        image.onerror = fail;
+        image.onload = () => {
+          if (disposed) return;
+          try {
+            const texture = gl.createTexture();
+            if (!texture) return fail();
+            resources.push(texture);
+            gl.activeTexture(gl.TEXTURE0 + unit);
+            gl.bindTexture(gl.TEXTURE_2D, texture);
+            gl.texParameteri(
+              gl.TEXTURE_2D,
+              gl.TEXTURE_WRAP_T,
+              gl.CLAMP_TO_EDGE,
+            );
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            let src: TexImageSource = image;
+            if (image.width > max) {
+              const small = document.createElement("canvas");
+              small.width = max;
+              small.height = max / 2;
+              const ctx = small.getContext("2d");
+              if (!ctx) return fail();
+              ctx.drawImage(image, 0, 0, max, max / 2);
+              src = small;
+            }
+            gl.texImage2D(
+              gl.TEXTURE_2D,
+              0,
+              gl.RGBA,
+              gl.RGBA,
+              gl.UNSIGNED_BYTE,
+              src,
+            );
+            gl.uniform1i(loc(uniform), unit);
+            if (gl.getError() !== gl.NO_ERROR) return fail();
+            if (++loaded === layers.length) {
+              ready = true;
+              resize();
+              update.current();
+              observer.observe(canvas.closest("svg") ?? canvas);
+              window.addEventListener("resize", resize);
+              canvas.dataset.ready = "true";
+              images.length = 0;
+            }
+          } catch {
+            fail();
+          }
+        };
+        image.src = asset("/media/earth-" + file + ".webp");
+      });
+    }
+    try {
+      init();
+    } catch {
+      fail();
+    }
     return () => {
-      bitmap.onload = bitmap.onerror = null;
-      redraw.current = () => {};
+      disposed = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
+      canvas.removeEventListener("webglcontextlost", fail);
+      images.forEach((i) => (i.onload = i.onerror = null));
+      update.current = () => {};
+      resources.forEach((t) => gl.deleteTexture(t));
       gl.deleteBuffer(buffer);
-      gl.deleteTexture(texture);
       gl.deleteProgram(program);
     };
-  }, [night, unavailable]);
-  useEffect(() => {
-    position.current = { center, zoom };
-    redraw.current();
-  }, [center, zoom]);
+  }, [unavailable]);
+  useLayoutEffect(() => {
+    state.current = props;
+    update.current();
+  }, [props.center, props.zoom, props.night, props.clouds]);
   return (
     <foreignObject x="0" y="0" width="900" height="640" pointerEvents="none">
       <canvas
         ref={element}
-        width="1800"
-        height="1280"
+        width="900"
+        height="640"
         style={{ width: 900, height: 640 }}
         aria-hidden="true"
       />
