@@ -2,6 +2,8 @@ import streets from "./data/vladivostok-streets.json";
 import { useEffect, useRef, useState } from "react";
 import { asset } from "./assets";
 import places from "./data/vladivostok-places.json";
+import "./map-motion.css";
+
 type Stop = (typeof places)[number];
 type Point = { x: number; y: number };
 type Group = Point & { items: Stop[] };
@@ -28,6 +30,15 @@ const baseScale = Math.min(
   (width - 90) / (Math.max(...xs) - Math.min(...xs)),
   (height - 90) / (Math.max(...ys) - Math.min(...ys)),
 );
+// Southbound span from the local OpenMapTiles road layer in city.svg.
+const bridgeStart = { x: 3064, y: 1050 };
+const bridgeEnd = { x: 3024, y: 3652 };
+const bridgeCenter = {
+  x: (bridgeStart.x + bridgeEnd.x) / 2,
+  y: (bridgeStart.y + bridgeEnd.y) / 2,
+};
+const bridgeZoom = (height - 110) / ((bridgeEnd.y - bridgeStart.y) * baseScale);
+
 export default function CityMap({
   stops,
   active,
@@ -37,6 +48,9 @@ export default function CityMap({
   active: Stop;
   select: (p: Stop) => void;
 }) {
+  const bridge = stops.find((p) => p.id === "golden-bridge");
+  const [crossing, setCrossing] = useState(false);
+  const mapRef = useRef<HTMLElement>(null);
   const [group, open] = useState<string>("");
   const [camera, move] = useState({ ...origin, zoom: 1 });
   const animation = useRef(0);
@@ -56,14 +70,20 @@ export default function CityMap({
       zoom,
     };
   }
-  function focus(center: Point, level: number) {
+  function focus(center: Point, level: number, drive = false) {
+    setCrossing(drive);
     open("");
     cancelAnimationFrame(animation.current);
     const target = constrain(center, bound(level, 1, 64));
-    if (document.documentElement.dataset.motion === "off") return move(target);
+    if (
+      document.documentElement.dataset.motion === "off" ||
+      mapRef.current?.closest(".is-still")
+    )
+      return move(target);
     const start = performance.now();
     function animate(now: number) {
-      const t = bound((now - start) / 430, 0, 1);
+      const t = bound((now - start) / (drive ? 800 : 540), 0, 1);
+      if (t === 1) return move(target);
       const ease = 1 - (1 - t) ** 3;
       const zoom = camera.zoom * (target.zoom / camera.zoom) ** ease;
       move(
@@ -75,7 +95,7 @@ export default function CityMap({
           zoom,
         ),
       );
-      if (t < 1) animation.current = requestAnimationFrame(animate);
+      animation.current = requestAnimationFrame(animate);
     }
     animation.current = requestAnimationFrame(animate);
   }
@@ -130,12 +150,14 @@ export default function CityMap({
         continue;
       labels.push({ name: street.name, x, y });
     }
+  const start = toScreen(bridgeStart);
+  const end = toScreen(bridgeEnd);
   const corner = toScreen({ x: -98304, y: -81920 });
   const expanded = groups.find(
     (g) => g.items[0].id === group && g.items.length > 1,
   );
   return (
-    <figure className="ce-map">
+    <figure ref={mapRef} className="ce-map">
       <div className="ce-navigation">
         <button onClick={() => focus(origin, 1)} disabled={camera.zoom === 1}>
           Overview
@@ -151,6 +173,19 @@ export default function CityMap({
         >
           Find on map
         </button>
+        {bridge && (
+          <button
+            aria-pressed={crossing}
+            onClick={() => {
+              if (crossing) return setCrossing(false);
+              select(bridge);
+              pin(bridge);
+              focus(bridgeCenter, bridgeZoom, true);
+            }}
+          >
+            Bridge drive
+          </button>
+        )}
         <button
           aria-label="Zoom out"
           disabled={camera.zoom <= 1}
@@ -199,6 +234,7 @@ export default function CityMap({
           open("");
           if (camera.zoom === 1) return;
           cancelAnimationFrame(animation.current);
+          setCrossing(false);
           drag.current = { point: camera, start: local(e) };
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
@@ -227,6 +263,41 @@ export default function CityMap({
           width={196608 * scale}
           height={196608 * scale}
         />
+        {crossing && (
+          <g className="ce-crossing" pointerEvents="none" aria-hidden="true">
+            <path
+              d={`M${start.x} ${start.y} L${end.x} ${end.y}`}
+              stroke="#ff9262"
+              strokeWidth="5"
+              strokeLinecap="round"
+              pathLength="1"
+            />
+            <g transform={`translate(${start.x} ${start.y})`}>
+              <g
+                className="ce-car"
+                style={
+                  {
+                    "--dx": end.x - start.x + "px",
+                    "--dy": end.y - start.y + "px",
+                  } as React.CSSProperties
+                }
+              >
+                <rect
+                  x="-7"
+                  y="-13"
+                  width="14"
+                  height="26"
+                  rx="5"
+                  fill="#fff5df"
+                  stroke="#132f34"
+                  strokeWidth="2"
+                />
+                <path d="M-5 -7H5L4 -3H-4Z M-4 3H4L5 8H-5Z" fill="#234549" />
+                <path d="M-5 -11h3M2 -11h3" stroke="#be4420" strokeWidth="2" />
+              </g>
+            </g>
+          </g>
+        )}
         <g className="ce-roads" pointerEvents="none">
           {labels.map((l) => (
             <text key={l.name} x={l.x} y={l.y} textAnchor="middle">
@@ -239,6 +310,7 @@ export default function CityMap({
           const item = items[0];
           function pick() {
             if (one) {
+              setCrossing(false);
               select(item);
               open("");
             } else open(group === item.id ? "" : item.id);
@@ -265,6 +337,17 @@ export default function CityMap({
                 }
               }}
             >
+              {items.includes(active) && (
+                <ellipse
+                  key={active.id}
+                  className="ce-pulse"
+                  cx={x}
+                  cy={y}
+                  rx={one ? 16 : 21}
+                  ry={one ? 16 : 21}
+                  pointerEvents="none"
+                />
+              )}
               <circle className="ce-disc" cx={x} cy={y} r={one ? 14 : 19} />
               <text x={x} y={y + 4} textAnchor="middle">
                 {one ? places.indexOf(item) + 1 : items.length + "×"}
@@ -304,7 +387,10 @@ export default function CityMap({
             <button
               key={p.id}
               aria-pressed={p === active}
-              onClick={() => select(p)}
+              onClick={() => {
+                setCrossing(false);
+                select(p);
+              }}
             >
               {p.name}
             </button>
@@ -312,6 +398,7 @@ export default function CityMap({
         </div>
       )}
       <figcaption>
+        {crossing && <strong>Golden Bridge · Illustrated crossing. </strong>}
         Select × for nearby places. Zoom in and drag or use the arrow keys.{" "}
         <a href="https://www.openstreetmap.org/copyright">
           © OpenStreetMap contributors

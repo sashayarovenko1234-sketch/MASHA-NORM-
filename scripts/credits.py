@@ -34,6 +34,40 @@ for place in places:
             f'<td>{license_link(photo["license"])}</td></tr>'
         )
 
+voyage = [
+    ("Golden Bridge at night", "Svetlov Artem", "CC0",
+     "Vladivostok_Golden_bridge_night.jpg"),
+    ("Golden Bridge from above", "Otto Graf", "CC BY-SA 4.0",
+     "Wladiwostok_bei_Nacht_mit_Blick_auf_die_goldene_Br%C3%BCcke.jpg"),
+    ("Autumn on the Golden Horn", "Vyacheslav Bukharov", "CC BY-SA 4.0",
+     "Zolotoy_Bridge_%28October_2024%29-0_19.jpg"),
+    ("City lights", "Slavagallery", "CC BY-SA 4.0",
+     "Vladivostok_September_Night._2022._Slava_Ivanov_02.jpg"),
+    ("Admirala Fokina Street", "Quick and my", "CC0",
+     "Admirala_Fokina_Street_in_Vladivostok.jpg"),
+    ("Waterfront skyline", "Vyacheslav Bukharov", "CC BY-SA 4.0",
+     "Views_of_Vladivostok_%28October_2024%29-0_3.jpg"),
+    ("Shamora Beach", "Sergeisemenoff", "CC BY-SA 3.0",
+     "Azure_Cove_%28Shamora%29_%28Summer%29.JPG"),
+    ("Sunset by the sea", "Sonia Selivonchik", "CC BY-SA 4.0",
+     "%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%B2%D0%BE%D1%81%D1%82%D0%BE%D0%BA%2C_%D0%B7%D0%B0%D0%BA%D0%B0%D1%82.jpg"),
+    ("Spring skyline", "Msa251290", "CC BY-SA 4.0",
+     "%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%B2%D0%BE%D1%81%D1%82%D0%BE%D0%BA%2C_2021_%D0%B3%D0%BE%D0%B4.jpg"),
+    ("Golden Bridge and ships", "Qirille", "CC BY-SA 4.0",
+     "Vladivostok_bay.jpg"),
+    ("Tokarevsky Lighthouse", "Ted.ns", "CC BY-SA 4.0",
+     "%D0%9C%D0%B0%D1%8F%D0%BA_%D0%A2%D0%BE%D0%BA%D0%B0%D1%80%D0%B5%D0%B2%D1%81%D0%BA%D0%B0%D1%8F_%D0%BA%D0%BE%D1%88%D0%BA%D0%B0.jpg"),
+    ("Tokarevsky Lighthouse in ice", "Алексей Кондратюк", "CC BY-SA 3.0",
+     "%D0%A2%D0%BE%D0%BA%D0%B0%D1%80%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D0%B0%D1%8F%D0%BA_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B5%D0%B9_%D0%9A%D0%BE%D0%BD%D0%B4%D1%80%D0%B0%D1%82%D1%8E%D0%BA_10.jpg"),
+]
+for label, author, licence, filename in voyage:
+    source = "https://commons.wikimedia.org/wiki/File:" + filename
+    rows.append(
+        f'<tr><td>Vladivostok · {escape(label)}</td>'
+        f'<td>{link(source, author)}</td>'
+        f'<td>{license_link(licence)}</td></tr>'
+    )
+
 page = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Photography and sources — ATLAS TRAVEL</title>
@@ -82,6 +116,8 @@ Confirm the rules for your dates with the destination’s consulate.</li>
 <a href="./fonts/Inter-LICENSE.txt">Inter licence</a> · <a href="./fonts/PTSerif-LICENSE.txt">PT Serif licence</a>.</li>
 </ul>
 <h2 id="vladivostok">Vladivostok field guide</h2>
+<p>Film · <a href="https://www.pexels.com/video/skyline-of-city-in-birds-eye-view-14006449/">Skyline of City in Birds Eye View</a> by Artur Apsitis · <a href="https://www.pexels.com/license/">Pexels licence</a>.</p>
+<p>3D harbour relief derived from <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a> via AWS (SRTM, GMTED). Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via OpenFreeMap, ODbL 1.0.</p>
 <p>Wikivoyage contributors · <a href="https://en.wikivoyage.org/wiki/Vladivostok">English guide</a>, <a href="https://ru.wikivoyage.org/wiki/Владивосток">Russian guide</a> and linked heritage listings. Text adaptations under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. See each entry for its source. Locations from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> via OpenFreeMap, ODbL 1.0.</p>
 <p>City photographs from Wikimedia Commons. Resized WebP copies, displayed with responsive cropping, shared under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
 <ul>

@@ -1,0 +1,72 @@
+.port-models {
+  background: #0c202a;
+  color: #fff7e9;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(270px, 2fr) 3fr;
+  gap: 5vw;
+  padding: clamp(36px, 5vw, 112px) var(--gutter);
+}
+.pm-list > span {
+  color: #d7bc90;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+.pm-list h2 {
+  margin: 0.22em 0 0.55em;
+  font: normal clamp(46px, 5.3vw, 120px)/1.08 "PT Serif", Georgia, serif;
+  letter-spacing: -0.05em;
+}
+.port-models button {
+  background: transparent;
+  color: #b7c9cd;
+  border: 1px solid #ffffff30;
+  transition: color 250ms, background 250ms;
+}
+.pm-list button {
+  border-width: 1px 0 0;
+  border-radius: 0;
+  width: 100%;
+  justify-content: space-between;
+  padding: 1em 0;
+  font-size: clamp(16px, 1.15vw, 26px);
+  text-align: left;
+}
+.pm-list button[aria-pressed=true],
+.port-models button:hover { color: #ffda9d; }
+.pm-list button[aria-pressed=true]::after { content: "→"; }
+.port-models figure {
+  position: relative;
+  margin: 0;
+  text-align: center;
+  min-width: 0;
+  background: radial-gradient(ellipse closest-side at 50% 40%, #315063, transparent);
+}
+.port-models canvas {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 34vw, 750px);
+  touch-action: pan-y;
+  cursor: grab;
+}
+.port-models canvas:active { cursor: grabbing; }
+.pm-controls { display: flex; gap: 10px; justify-content: center; }
+.pm-controls button {
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  padding: 0;
+  font-size: 22px;
+}
+.pm-controls button:hover { background: #ffffff10; }
+.port-models figcaption {
+  max-width: 46ch;
+  margin: 1.1em auto 0;
+  color: #c4d2d6;
+  font-size: clamp(14px, 1vw, 22px);
+}
+@media (max-width: 740px) {
+  .port-models { grid-template-columns: 100%; }
+  .pm-list button { padding: 0.7em 0; }
+}

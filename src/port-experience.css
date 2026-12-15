@@ -1,0 +1,439 @@
+.ce-cover {
+  --gold: #f3cb92;
+  height: max(660px, 100svh);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fffaf1;
+  background: #10191f;
+  container-type: size;
+}
+.ce-cover::before,
+.ce-cover::after,
+.port-pan,
+.port-print,
+.port-print img,
+.port-beacons {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.port-pan,
+.port-pylon {
+  width: max(100cqw, 150cqh);
+  height: max(100cqh, 66.667cqw);
+  left: 50%;
+  top: 50%;
+  transform: translate(
+      calc(-50% + var(--pan, 0px)),
+      calc(-50% + var(--lift, 0px))
+    )
+    scale(1.02);
+  transition: transform 0.65s ease-out;
+  position: absolute;
+  pointer-events: none;
+}
+.port-pan {
+  z-index: -3;
+}
+.port-print {
+  animation: port-develop .8s ease-out;
+}
+.port-print img {
+  object-fit: cover;
+}
+.port-beacons i {
+  position: absolute;
+  top: 25.8%;
+  left: 52.25%;
+  width: 4px;
+  height: 4px;
+  background: #ffa08a;
+  border-radius: 50%;
+  box-shadow: 0 0 8px 3px #f94728;
+  animation: port-blink 3.4s infinite;
+}
+.port-beacons i + i {
+  left: 60.5%;
+}
+.port-pylon {
+  z-index: 1;
+  background-size: cover;
+  clip-path: polygon(51.8% 25.8%, 52.72% 25.8%, 54.2% 55%, 52.6% 53%);
+  mask-image: linear-gradient(black 42%, transparent 54%);
+}
+.ce-cover:before {
+  content: "";
+  z-index: -2;
+  background:
+    linear-gradient(90deg, #051520ba, transparent 71%),
+    linear-gradient(
+      180deg,
+      #0615229c,
+      transparent 34%,
+      #08162125 54%,
+      #04101cef
+    );
+}
+.ce-cover:after {
+  content: "";
+  z-index: -1;
+  background: radial-gradient(ellipse at 32% 38%, #bdceec22, transparent 44%);
+  animation: port-mist 14s alternate infinite ease-in-out;
+}
+.port-intro {
+  position: absolute;
+  left: var(--gutter);
+  top: 43%;
+  transform: translateY(-50%);
+}
+.port-intro a,
+.port-index a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(11px, 0.82vw, 18px);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  width: fit-content;
+}
+.port-intro a {
+  color: var(--gold);
+  font-weight: 600;
+}
+.port-intro a i {
+  width: 3.4vw;
+  height: 1px;
+  background: currentColor;
+}
+.port-intro h1 {
+  font-size: 12.05vw;
+  letter-spacing: -0.068em;
+  line-height: 1.16;
+  margin: 0.04em 0 0.065em -0.045em;
+  animation: port-title 1.25s cubic-bezier(0.15, 0.72, 0.24, 1) both;
+}
+.port-intro p {
+  margin: 0;
+  font:
+    italic clamp(21px, 1.8vw, 48px)/1.4 "PT Serif",
+    Georgia,
+    serif;
+  text-shadow: 0 1px 14px #000b;
+}
+.ce-cover button {
+  border: none;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+.port-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: clamp(26px, 4.6vh, 70px);
+}
+.port-actions button {
+  border-radius: 60px;
+  padding: 0.94em 1.6em;
+  font-size: clamp(14px, 1vw, 22px);
+  font-weight: 500;
+  background: #fff9eb;
+  color: #17212c;
+  transition:
+    transform 0.35s,
+    background 0.35s;
+}
+.port-actions button + button {
+  background: #0b182c5c;
+  color: white;
+  box-shadow: inset 0 0 0 1px #ffffff90;
+  backdrop-filter: blur(14px);
+}
+.port-actions button:first-child svg {
+  fill: currentColor;
+}
+.port-deck {
+  position: absolute;
+  inset: auto var(--gutter) 5.2%;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+}
+.port-index button {
+  font-size: clamp(17px, 1.5vw, 36px);
+  gap: 1em;
+}
+.port-index button svg {
+  transform: rotate(90deg);
+}
+.port-index a {
+  margin-top: 1.4em;
+  font-size: clamp(11px, 0.78vw, 18px);
+  color: #e1e3e3;
+  gap: 0.8em;
+}
+.port-selector {
+  width: clamp(410px, 34vw, 840px);
+}
+.port-modes {
+  display: flex;
+  gap: 1.7em;
+  margin-bottom: 12px;
+  align-items: center;
+}
+.port-modes button,
+.port-reel button {
+  font-size: clamp(12px, 0.9vw, 20px);
+  color: #e3e2e0;
+}
+.port-modes button {
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+}
+.port-modes button[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.port-modes button:last-child {
+  margin-left: auto;
+  border: 1px solid #fff7;
+  border-radius: 50%;
+  width: 2.6em;
+  height: 2.6em;
+}
+.port-reel {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1vw;
+}
+.port-reel button {
+  flex-direction: column;
+  gap: 0.65em;
+}
+.port-reel span {
+  width: 100%;
+  aspect-ratio: 1.78;
+  border-radius: 5px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px #fff3;
+  transition: transform 0.36s;
+}
+.port-reel button[aria-pressed="true"] {
+  color: var(--gold);
+}
+.port-reel button[aria-pressed="true"] span {
+  outline: 1.5px solid var(--gold);
+  outline-offset: 3px;
+}
+.port-chapter {
+  min-height: 70svh;
+  background: #0c202a;
+  color: white;
+}
+.port-error {
+  position: absolute;
+  top: 15%;
+  left: var(--gutter);
+}
+@keyframes port-develop {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+@keyframes port-title {
+  from {
+    clip-path: inset(0 0 100%);
+    transform: translateY(0.32em);
+  }
+  to {
+    clip-path: inset(0 -8% -10%);
+  }
+}
+@keyframes port-blink {
+  0%,
+  75%,
+  100% {
+    opacity: 0.05;
+  }
+  82% {
+    opacity: 0.92;
+  }
+}
+@keyframes port-mist {
+  to {
+    transform: translateX(26%);
+    opacity: 0.2;
+  }
+}
+.city-explorer.is-still .ce-cover *,
+.city-explorer.is-still .ce-cover:after {
+  animation: none;
+  transition: none;
+}
+@media (hover: hover) {
+  .ce-cover button:hover,
+  .ce-cover a:hover {
+    color: var(--gold);
+  }
+  .port-actions button:hover,
+  .port-reel button:hover span {
+    transform: translateY(-4px);
+  }
+  .port-actions button:hover {
+    color: #121e28;
+    background: var(--gold);
+  }
+}
+@media (max-aspect-ratio: 3/2) {
+  .port-pylon {
+    display: none;
+  }
+  .port-pan {
+    width: 100%;
+    height: 100%;
+  }
+  .port-print img {
+    object-position: 55% center;
+  }
+  .port-beacons {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .port-deck {
+    flex-direction: column;
+    align-items: start;
+    gap: 24px;
+    bottom: 4%;
+  }
+  .port-index {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .port-index a {
+    margin: 0;
+    letter-spacing: 0.06em;
+  }
+  .port-selector {
+    width: 100%;
+  }
+  .port-reel {
+    gap: 12px;
+  }
+  .port-intro {
+    top: 39%;
+  }
+  .port-intro h1 {
+    font-size: 16vw;
+    margin: 0.2em 0;
+  }
+  .port-actions {
+    gap: 10px;
+  }
+  .port-actions button {
+    padding: 13px 15px;
+    font-size: 13px;
+  }
+  .port-intro p {
+    font-size: clamp(17px, 4.8vw, 28px);
+  }
+  .port-modes {
+    margin-bottom: 10px;
+  }
+  .ce-cover:before {
+    background: linear-gradient(
+      #071524aa,
+      #07152466 38%,
+      #07152450 58%,
+      #071524 100%
+    );
+  }
+}
+@media (max-width: 360px) {
+  .port-index a {
+    font-size: 9px;
+  }
+  .port-actions button {
+    padding: 12px 10px;
+  }
+}
+
+.port-light {
+  display: flex;
+  gap: 12px;
+  padding: 32px var(--gutter) 0;
+}
+.port-light select {
+  color: white;
+  background: #193543;
+  border: 1px solid #fff4;
+  border-radius: 20px;
+  padding: 8px 18px;
+  font-size: 14px;
+}
+.port-chapter .vh-harbor {
+  padding-top: 24px;
+}
+.vh-harbor small {
+  color: #ebebed;
+}
+.vh-card img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+@media (max-width: 760px) {
+  .vh-card img {
+    display: none;
+  }
+}
+
+/* Follow the deck of the bridge in the uncropped night photograph. */
+@media (min-aspect-ratio: 3/2) {
+  .port-beacons:after {
+    content: "";
+    position: absolute;
+    width: .42%;
+    height: .35%;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 8px 3px #fff2bd;
+    animation: port-headlights 9s linear infinite;
+  }
+}
+@keyframes port-headlights {
+  0% { left: 44%; top: 50.2%; opacity: 0 }
+  20% { left: 50%; top: 53.8%; opacity: .8 }
+  60% { left: 62%; top: 60.8% }
+  90% { left: 71%; top: 66.1%; opacity: .9 }
+  100% { left: 74%; top: 68%; opacity: 0 }
+}
+.city-explorer.is-still .port-beacons:after { display:none }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .city-explorer:not(.is-still) .ce-gallery button {
+    transition: transform .45s;
+  }
+  .city-explorer:not(.is-still) .ce-gallery button:hover {
+    transform: perspective(900px) rotateX(2deg) translateY(-4px);
+  }
+  .city-explorer:not(.is-still) .ce-gallery button:after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(115deg, transparent 30%, #fff3, transparent 70%);
+    transform:translateX(-100%);
+    pointer-events:none;
+  }
+  .city-explorer:not(.is-still) .ce-gallery button:hover:after {
+    transform:translateX(100%);
+    transition:transform 1s;
+  }
+}

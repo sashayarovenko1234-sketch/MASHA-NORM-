@@ -1,0 +1,202 @@
+#port-story[data-paused="false"] {
+  height: 245svh;
+}
+.port-stage,
+dialog.port-screen {
+  height: 100svh;
+  color: #fff;
+  background: #10191c;
+  overflow: hidden;
+  isolation: isolate;
+  --space: max(24px, 7svh);
+}
+.port-stage {
+  position: sticky;
+  top: 0;
+}
+dialog.port-screen {
+  padding: 0;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+}
+html:has(.port-screen[open]) {
+  overflow: hidden;
+}
+.port-negative,
+.port-stage::before,
+.port-screen::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  object-fit: cover;
+}
+.port-negative {
+  opacity: 0;
+  transition: opacity 0.85s ease;
+}
+.port-negative[data-active="true"] {
+  opacity: 1;
+}
+.port-negative[data-active="true"][data-moving="true"] {
+  animation: port-approach 12s cubic-bezier(0.15, 0.55, 0.4, 1) both;
+}
+.port-stage::before,
+.port-screen::before {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(#04131bd6, transparent 28%, transparent 49%, #03141af5),
+    linear-gradient(40deg, #04131b91, transparent 50%);
+}
+.port-bar,
+.port-controls,
+.port-strip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: clamp(7px, 0.75vw, 22px);
+  right: var(--gutter);
+}
+.port-bar {
+  left: var(--gutter);
+  top: var(--space);
+  justify-content: space-between;
+}
+.port-bar span {
+  font-size: clamp(0.7rem, 0.85vw, 1.3rem);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.port-bar button,
+.port-controls button {
+  background: #03141a80;
+  border: 1px solid #ffffff85;
+  border-radius: 99px;
+  min-height: 46px;
+  min-width: 46px;
+  padding: 0 12px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.port-controls button:hover,
+.port-bar button:hover,
+.port-controls [aria-pressed="true"] {
+  color: #112430;
+  background: #fff6e3;
+}
+.port-caption {
+  position: absolute;
+  left: var(--gutter);
+  bottom: var(--space);
+  max-width: 50%;
+  animation: port-lift 0.75s ease-out both;
+}
+.port-caption h2 {
+  font-size: clamp(40px, 5vw, 160px);
+  line-height: 1.04;
+  margin: 0;
+  color: inherit;
+}
+.port-caption p {
+  font-size: clamp(1rem, 1.1vw, 2rem);
+  margin: 0.8em 0 0;
+  max-width: 43ch;
+  color: #fff4e3;
+}
+.port-strip,
+.port-controls {
+  bottom: var(--space);
+}
+.port-strip button {
+  width: clamp(65px, 7.3vw, 235px);
+  aspect-ratio: 4/3;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  outline-offset: 4px;
+  transition: translate 0.4s ease;
+}
+.port-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.7s ease;
+}
+.port-strip button[aria-pressed="true"] {
+  outline: 1.5px solid #ffdbab;
+  translate: 0 -8px;
+}
+.port-strip button:hover img {
+  scale: 1.1;
+}
+#port-story button:focus-visible {
+  outline: 3px solid white;
+  box-shadow: 0 0 0 6px #001627;
+}
+@keyframes port-lift {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+}
+@keyframes port-approach {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.075;
+  }
+}
+@media (max-width: 800px) {
+  .port-strip,
+  .port-controls {
+    left: var(--gutter);
+    justify-content: center;
+  }
+  .port-strip button {
+    width: 21%;
+    max-width: 90px;
+  }
+  .port-caption {
+    bottom: calc(var(--space) + 108px);
+    max-width: calc(100% - var(--gutter) * 2);
+  }
+  .port-bar span {
+    font-size: 0.64rem;
+    letter-spacing: 0.11em;
+  }
+}
+@media (max-height: 500px) {
+  .port-stage {
+    min-height: 320px;
+  }
+  .port-caption p {
+    display: none;
+  }
+  .port-caption h2 {
+    font-size: 32px;
+  }
+  .port-caption {
+    bottom: 40%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #port-story[data-paused="false"] {
+    height: auto;
+  }
+  #port-story * {
+    transition: none;
+    animation: none;
+  }
+}
+#port-story[data-paused="true"] * {
+  transition: none;
+  animation: none;
+}

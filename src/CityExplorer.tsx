@@ -1,5 +1,6 @@
 import { asset } from "./assets";
-import { useState, lazy, Suspense } from "react";
+import { PortExperience } from "./PortExperience";
+import { useEffect, useState, lazy, Suspense } from "react";
 import places from "./data/vladivostok-places.json";
 const CityMap = lazy(() => import("./CityMap"));
 import { read, save, type Query } from "./model";
@@ -20,7 +21,7 @@ type Stop = (typeof places)[number];
 const categoryName = (key: string) =>
   categories.find(([id]) => id === key)?.[1] ?? key;
 const stopNumber = (p: Stop) => String(places.indexOf(p) + 1).padStart(2, "0");
-const photos: Record<string, number> = {
+const photos: Record<string, number | string> = {
   "railway-station": 1,
   "vladivostok-funicular": 2,
   "gum-kunst-albers": 5,
@@ -28,11 +29,19 @@ const photos: Record<string, number> = {
   "golden-bridge": 7,
   "millionka-quarter": 8,
   "golden-horn": 9,
+  lighthouse: "lighthouse",
+  "lazurnaya-bay": "summer",
 };
 const photoURL = (p: Stop) =>
-  asset("/media/vladivostok/" + photos[p.id] + ".webp");
-const gallery = Object.keys(photos).map(
-  (id) => places.find((p) => p.id === id)!,
+  asset(
+    (typeof photos[p.id] === "number"
+      ? "/media/vladivostok/"
+      : "/media/voyage/") +
+      photos[p.id] +
+      ".webp",
+  );
+const gallery = Object.keys(photos).map((id) =>
+  places.find((p) => p.id === id)!,
 );
 function DayPicker({ stop, q }: { stop: Stop; q: Query }) {
   const key = "plan/vladivostok";
@@ -81,7 +90,20 @@ function DayPicker({ stop, q }: { stop: Stop; q: Query }) {
     </div>
   );
 }
-export default function CityExplorer({ q }: { q: Query }) {
+export default function CityExplorer({
+  q,
+  reduce,
+}: {
+  q: Query;
+  reduce: boolean;
+}) {
+  const [paused, pause] = useState(false);
+  const still = reduce || paused;
+  useEffect(() => {
+    if (new URLSearchParams(location.hash.split("?")[1]).has("place")) {
+      document.querySelector(".ce-content")?.scrollIntoView();
+    }
+  }, []);
   const [category, filter] = useState("all");
   const [view, setView] = useState<"list" | "map" | "gallery">("list");
   const [selected, select] = useState(
@@ -120,22 +142,17 @@ export default function CityExplorer({ q }: { q: Query }) {
     );
   }
   return (
-    <article className="city-explorer">
-      <section className="ce-cover">
-        <img
-          src={asset("/media/vladivostok-wide.webp")}
-          alt="Golden Bridge in Vladivostok"
-        />
-        <div className="ce-cover-copy">
-          <a href="#country/RU">Russia / Primorsky Krai</a>
-          <h1>Vladivostok</h1>
-          <p>
-            Follow the Pacific coast from the harbour streets to the headlands
-            of Ussuri Bay.
-          </p>
-        </div>
-      </section>
-      <div className="ce-content">
+    <article className={still ? "city-explorer is-still" : "city-explorer"}>
+      <PortExperience
+        paused={still}
+        reduce={reduce}
+        toggle={() => pause(!paused)}
+        onPlace={(id) => {
+          const place = places.find((p) => p.id === id);
+          if (place) openPhoto(place);
+        }}
+      />
+      <div className="ce-content" id="port-places" tabIndex={-1}>
         <div className="ce-section-title">
           <div>
             <p className="eyebrow">City field guide · {places.length} stops</p>

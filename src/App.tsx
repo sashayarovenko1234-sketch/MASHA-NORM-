@@ -264,7 +264,7 @@ export function App({ places }: { places: Place[] }) {
   );
   return (
     <>
-      <header className={isHome ? "over" : ""}>
+      <header className={isHome || (page === "city" && param === "vladivostok") ? "over" : ""}>
         <a className="brand" href="#home" aria-label="ATLAS TRAVEL — home">
           <Icon name="compass" size={32} />
           ATLAS<span>TRAVEL</span>
@@ -509,7 +509,7 @@ export function App({ places }: { places: Place[] }) {
           </Suspense>
         ) : page === "city" && param === "vladivostok" ? (
           <Suspense fallback={<p className="wrap">Opening city guide…</p>}>
-            <CityExplorer q={query} />
+            <CityExplorer q={query} reduce={reduce} />
           </Suspense>
         ) : page === "place" && place ? (
           <Guide
