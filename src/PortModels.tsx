@@ -351,8 +351,8 @@ export default function PortModels({ paused }: { paused: boolean }) {
       if (!frame) frame = requestAnimationFrame(draw);
     }
     refresh.current = requestDraw;
-    const visibility = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const visibility = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       requestDraw();
     });
     const resize = new ResizeObserver(([entry]) => {

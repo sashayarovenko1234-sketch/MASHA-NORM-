@@ -350,18 +350,23 @@ function createHarbor(
     }
     schedule();
   }
-  const resize = new ResizeObserver(() => {
+  function sizeCanvas() {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.45, 1800 / w));
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    // The host can become visible during a long scroll before observers run.
+    const bounds = host.getBoundingClientRect();
+    visible = bounds.bottom > 0 && bounds.top < window.innerHeight;
     schedule();
-  });
+  }
+  sizeCanvas();
+  const resize = new ResizeObserver(sizeCanvas);
   resize.observe(host);
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const observer = new IntersectionObserver((entries) => {
+    visible = entries[entries.length - 1].isIntersecting;
     schedule();
   });
   observer.observe(host);
@@ -476,11 +481,12 @@ export default function Harbor(props: Props) {
         <p>Relief in 3D · Exaggerated heights and illustrative buildings</p>
       </div>
       <div className="vh-stage">
-        <div className="vh-view" ref={host} hidden={failed || !ready}>
+        <div className="vh-view" ref={host} hidden={failed}>
           {landmarks.map((stop, i) => (
             <button
               type="button"
               className="vh-pin"
+              hidden={!ready}
               key={stop.id}
               aria-label={stop.name}
               aria-pressed={i === active}

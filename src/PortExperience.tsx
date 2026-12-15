@@ -33,8 +33,8 @@ function Viewport({ id, children }: { id: string; children: ReactNode }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
           setReady(true);
           observer.disconnect();
         }
