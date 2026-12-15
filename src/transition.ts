@@ -3,6 +3,27 @@ import { flushSync } from "react-dom";
 // Only animate loaded, visible photos. Plain navigation remains available
 // for direct URLs, off-screen cards, reduced motion and older browsers.
 export function openGuide(route: string, render: () => void) {
+  if (
+    /^map(\/|$)/.test(route) &&
+    document.querySelector(".hero") &&
+    document.documentElement.dataset.motion === "on" &&
+    typeof document.startViewTransition === "function" &&
+    !document.hidden
+  ) {
+    const root = document.documentElement;
+    const arrive = () => {
+      if (location.hash !== "#" + route) return;
+      root.classList.add("enter-orbit");
+      const transition = document.startViewTransition(() => {
+        if (location.hash === "#" + route) flushSync(render);
+      });
+      transition.finished.finally(() => root.classList.remove("enter-orbit"));
+    };
+    void import("./World").then(arrive, () => {
+      if (location.hash === "#" + route) render();
+    });
+    return;
+  }
   const match = /^place\/([\w-]+)$/.exec(route);
   if (
     !match ||

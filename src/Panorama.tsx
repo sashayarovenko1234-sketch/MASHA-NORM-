@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { asset } from "./assets";
 import { Icon } from "./Icon";
 export const themes = [
   {
     name: "Japan",
+    video: asset("/media/pagoda.mp4"),
     site: "Chureito Pagoda",
     img: asset("/media/japan.webp"),
     coord: "35°30′ N  ·  138°48′ E",
@@ -14,13 +15,14 @@ export const themes = [
     name: "Italy",
     site: "Lake Como",
     img: asset("/media/Lake_Como.webp"),
-    video: asset("/media/como-panorama.mp4"),
+    video: asset("/media/lake-como.mp4"),
     coord: "46°00′ N  ·  9°16′ E",
     id: "italy",
     scene: "Lombardy",
   },
   {
     name: "Norway",
+    video: asset("/media/geiranger.mp4"),
     site: "Geirangerfjord",
     img: asset("/media/Geirangerfjord.webp"),
     coord: "62°06′ N  ·  7°12′ E",
@@ -34,8 +36,70 @@ export function Panorama({ reduce }: { reduce: boolean }) {
   const [paused, pause] = useState(false);
   const [hidden, hide] = useState(document.hidden);
   const [reading, hold] = useState(false);
+  const hero = useRef<HTMLElement>(null);
+  const [outside, setOutside] = useState(false);
   const theme = themes[slide];
-  const playing = !paused && !reduce && !hidden && !reading;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [film, setFilm] = useState(false);
+  const [failed, setFailed] = useState<string[]>([]);
+  const [clip, setClip] = useState("");
+  const available = !failed.includes(theme.id);
+  const allowVideo =
+    available && !paused && !reduce && !outside && !hidden && !film;
+  useEffect(() => {
+    if (!allowVideo) {
+      setClip("");
+      return;
+    }
+    // Keep the outgoing film mounted through the crossfade to avoid a poster flash.
+    const retire = setTimeout(() => setClip(""), 1300);
+    const timer = setTimeout(
+      () => setClip(theme.id),
+      theme.id === "italy" ? 1850 : 4200,
+    );
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(retire);
+    };
+  }, [theme, allowVideo]);
+  const failure = () => setFailed((list) => [...list, theme.id]);
+  useEffect(() => {
+    const node = hero.current!;
+    const observer = new IntersectionObserver(([entry]) =>
+      setOutside(!entry.isIntersecting),
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const node = hero.current!;
+    if (reduce || paused || outside || hidden) return;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const rect = node.getBoundingClientRect();
+      node.style.setProperty(
+        "--pan-x",
+        (e.clientX / rect.width - 0.5) * -2 + "%",
+      );
+      node.style.setProperty(
+        "--pan-y",
+        ((e.clientY - rect.top) / rect.height - 0.5) * -2 + "%",
+      );
+    };
+    const reset = () => {
+      node.style.removeProperty("--pan-x");
+      node.style.removeProperty("--pan-y");
+    };
+    node.addEventListener("pointermove", move);
+    node.addEventListener("pointerleave", reset);
+    return () => {
+      node.removeEventListener("pointermove", move);
+      node.removeEventListener("pointerleave", reset);
+      reset();
+    };
+  }, [reduce, paused, outside, hidden]);
+  const playing =
+    !paused && !reduce && !hidden && !outside && !reading && !film;
   useEffect(() => {
     const changed = () => hide(document.hidden);
     document.addEventListener("visibilitychange", changed);
@@ -50,6 +114,20 @@ export function Panorama({ reduce }: { reduce: boolean }) {
   return (
     <section
       className="hero"
+      ref={hero}
+      onKeyDown={(event) => {
+        if (film) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        const next =
+          (slide + (event.key === "ArrowLeft" ? -1 : 1) + themes.length) %
+          themes.length;
+        select(next);
+        if ((event.target as Element).closest(".strip"))
+          hero.current
+            ?.querySelectorAll<HTMLButtonElement>(".strip button")
+            [next].focus();
+      }}
       aria-label="Featured places"
       data-scene={theme.id}
       data-playing={playing}
@@ -61,8 +139,10 @@ export function Panorama({ reduce }: { reduce: boolean }) {
             className={i === slide ? "live" : ""}
             style={{ backgroundImage: 'url("' + th.img + '")' }}
           >
-            {th.video && i === slide && !reduce && !paused && !hidden && (
+            {allowVideo && clip === th.id && (
               <video
+                onPlaying={(e) => e.currentTarget.classList.add("running")}
+                onError={() => setFailed((list) => [...list, th.id])}
                 autoPlay
                 loop
                 muted
@@ -77,30 +157,98 @@ export function Panorama({ reduce }: { reduce: boolean }) {
       <div className="shade" />
       <div className="hero-body">
         <div key={theme.id} className="eyebrow">
-          <i />
+          <span className="frame-number">
+            0{slide + 1} <i />
+          </span>
           {theme.name} &nbsp; / &nbsp; {theme.scene}
         </div>
         <h1>
-          The world is
-          <br />
-          <em>closer</em> than you think.
+          <span>The world is</span>{" "}
+          <span>
+            <em>closer</em> than
+          </span>{" "}
+          <span>you think.</span>
         </h1>
-        <a
-          href={"#place/" + theme.id}
-          className="location"
-          onFocus={() => hold(true)}
-          onBlur={() => hold(false)}
-          onMouseEnter={() => hold(true)}
-          onMouseLeave={() => hold(false)}
-        >
-          Explore {theme.name} ·{" "}
-          {theme.id === "japan" ? "Lake Kawaguchi" : theme.site}{" "}
-          <Icon name="arrow" size={18} />
-        </a>
+        <div className="story-actions">
+          <a
+            href={"#place/" + theme.id}
+            className="location"
+            onFocus={() => hold(true)}
+            onBlur={() => hold(false)}
+            onMouseEnter={() => hold(true)}
+            onMouseLeave={() => hold(false)}
+          >
+            Explore {theme.name} ·{" "}
+            {theme.id === "japan" ? "Lake Kawaguchi" : theme.site}{" "}
+            <Icon name="arrow" size={18} />
+          </a>
+          {available && (
+            <button
+              className="screening"
+              onClick={() => {
+                setFilm(true);
+                dialog.current?.showModal();
+              }}
+              onFocus={() => hold(true)}
+              onBlur={() => hold(false)}
+              onMouseEnter={() => hold(true)}
+              onMouseLeave={() => hold(false)}
+            >
+              <svg
+                viewBox="0 0 36 36"
+                width="36"
+                height="36"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="17"
+                  stroke="currentColor"
+                  fill="none"
+                />
+                <path d="M15 12 24 18 15 24Z" fill="currentColor" />
+              </svg>
+              Watch film
+            </button>
+          )}
+        </div>
       </div>
+      <dialog
+        ref={dialog}
+        className="screening-room"
+        aria-label={theme.site + " film"}
+        onClose={() => setFilm(false)}
+      >
+        {film && (
+          <>
+            {available ? (
+              <video
+                playsInline
+                autoPlay
+                muted
+                controls
+                loop
+                poster={theme.img}
+                src={theme.video}
+                onError={failure}
+              />
+            ) : (
+              <p>Film unavailable. The panorama is still available.</p>
+            )}
+            <button
+              aria-label="Close film"
+              onClick={() => dialog.current?.close()}
+            >
+              <Icon name="close" />
+            </button>
+          </>
+        )}
+      </dialog>
       <div className="hero-foot">
         <a
           href={"#map/" + theme.id}
+          onPointerEnter={() => void import("./World").catch(() => {})}
           className="viewpoint"
           aria-label={"Locate " + theme.site + " on the globe"}
           onFocus={() => hold(true)}
@@ -108,9 +256,20 @@ export function Panorama({ reduce }: { reduce: boolean }) {
           onMouseEnter={() => hold(true)}
           onMouseLeave={() => hold(false)}
         >
+          <span
+            className="mini-orbit"
+            aria-hidden="true"
+            style={{
+              backgroundImage: "url(" + asset("/media/earth-day.webp") + ")",
+              backgroundPosition:
+                ["89%", "52%", "52%"][slide] +
+                " " +
+                ["30%", "22%", "14%"][slide],
+            }}
+          />
           <Icon name="world" size={28} />
           <span>
-            {theme.site}
+            {theme.site} <Icon name="arrow" size={15} />
             <small className="coords">{theme.coord}</small>
           </span>
         </a>

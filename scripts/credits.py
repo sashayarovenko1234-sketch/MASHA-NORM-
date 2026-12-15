@@ -49,9 +49,11 @@ a{color:#86442f}td,th{padding:10px 6px;text-align:left;border-bottom:1px solid #
 <p>The view from Chureito Pagoda in Fujiyoshida comes from
 <a href="https://commons.wikimedia.org/wiki/File:Chuurei-tou_Fujiyoshida_17025277650_c59733d6ba_o.jpg">reggiepen</a>
 (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>).
-The Lake Como film is an excerpt from
-<a href="https://commons.wikimedia.org/wiki/File:Como_MVI_1266.webm">Como MVI 1266 by Deror avi</a>.
-The resized, silent excerpt is shared under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+</p>
+<p>Silent films under the <a href="https://www.pexels.com/license/">Pexels License</a> ·
+<a href="https://www.pexels.com/video/varenna-como-lake-italy-26799885/">Lake Como by Atlantic Ambience</a>,
+<a href="https://www.pexels.com/video/scenic-view-of-chureito-pagoda-and-mount-fuji-36673464/">Chureito Pagoda by Gül Işık</a> and
+<a href="https://www.pexels.com/video/majestic-norwegian-fjord-with-waterfall-scene-30443139/">Geirangerfjord by Dominik Gryzbon</a>.</p>
 <p>The wide Vladivostok cover is a resized WebP of
 <a href="https://commons.wikimedia.org/wiki/File:Zolotoy_Bridge_(October_2024)-0_19.jpg">Zolotoy Bridge by Vyacheslav Bukharov</a>,
 shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
