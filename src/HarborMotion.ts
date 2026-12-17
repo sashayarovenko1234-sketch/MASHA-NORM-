@@ -50,7 +50,7 @@ export function createHarborMotion(scene: T.Scene, options: Conditions) {
   return {
     update(elapsed: number, time: number, season: number) {
       const blend =
-        elapsed === previous || previous < 0
+        elapsed <= previous || elapsed - previous > 0.5
           ? 1
           : 1 - Math.exp(-5 * (elapsed - previous));
       previous = elapsed;
@@ -284,8 +284,9 @@ function addFleet(scene: T.Scene) {
     ),
   );
   const hull = new T.CylinderGeometry(0.5, 0.4, 1, 8);
-  const ships = routes.map(({ size }) => {
+  const ships = routes.map(({ size }, index) => {
     const boat = new T.Group();
+    if (index === 2) boat.name = "tour-freighter";
     function part(
       geometry: T.BufferGeometry,
       material: T.Material,
@@ -306,6 +307,22 @@ function addFleet(scene: T.Scene) {
     part(box, cabin, -0.065, 0.083, 0.005, 0.033, 0.005);
     part(box, red, 0.023, 0.042, 0.098, 0.029, 0.048);
     part(wake, wakeMaterial, 0, 0.003, 1, 1, 1);
+    if (index === 2) {
+      part(box, steel, -0.061, 0.059, 0.049, 0.008, 0.045);
+      part(box, steel, -0.065, 0.09, 0.028, 0.004, 0.004);
+      for (let j = 0; j < 6; j++) {
+        part(
+          box,
+          j % 3 === 0 ? cabin : steel,
+          -0.019 + j * 0.017,
+          0.042,
+          0.0015,
+          0.03,
+          0.049,
+        );
+      }
+      part(box, steel, 0.091, 0.045, 0.004, 0.035, 0.004);
+    }
     boat.scale.setScalar(size);
     scene.add(boat);
     return boat;

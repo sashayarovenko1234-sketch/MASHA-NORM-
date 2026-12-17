@@ -262,11 +262,60 @@ function addLandmarks(scene: T.Scene) {
     group.position.copy(point(place));
     scene.add(group);
     if (i === 1) {
-      group.add(
-        new T.Mesh(new T.CylinderGeometry(0.065, 0.11, 0.86, 12), ivory),
-      );
-      beam(group, 0, 0.47, 0, 0.15, 0.11, 0.15, true);
-      beam(group, 0, 0.55, 0, 0.19, 0.04, 0.19);
+      // Gallery, lantern and weather cap read in silhouette during the sunset pass.
+      const iron = new T.MeshStandardMaterial({ color: 0x233440 });
+      const cap = new T.MeshStandardMaterial({ color: 0xa9452b });
+      function ring(
+        y: number,
+        top: number,
+        bottom: number,
+        h: number,
+        material: T.Material,
+      ) {
+        const part = new T.Mesh(
+          new T.CylinderGeometry(top, bottom, h, 24),
+          material,
+        );
+        part.position.y = y;
+        group.add(part);
+      }
+      ring(0.18, 0.061, 0.092, 0.46, ivory);
+      ring(0.035, 0.1, 0.13, 0.09, iron);
+      ring(0.396, 0.094, 0.062, 0.032, ivory);
+      ring(0.417, 0.099, 0.099, 0.012, iron);
+      ring(0.467, 0.052, 0.052, 0.09, amber);
+      ring(0.52, 0.018, 0.076, 0.044, cap);
+      ring(0.554, 0.005, 0.009, 0.038, iron);
+      for (let j = 0; j < 12; j++) {
+        const a = (j * Math.PI) / 6;
+        beam(
+          group,
+          0.094 * Math.cos(a),
+          0.44,
+          0.094 * Math.sin(a),
+          0.004,
+          0.04,
+          0.004,
+        ).material = iron;
+        if (j % 2 === 0)
+          beam(
+            group,
+            0.052 * Math.cos(a),
+            0.467,
+            0.052 * Math.sin(a),
+            0.006,
+            0.09,
+            0.006,
+          ).material = iron;
+      }
+      const rail = new T.Mesh(new T.TorusGeometry(0.094, 0.002, 5, 32), iron);
+      rail.rotation.x = Math.PI / 2;
+      rail.position.y = 0.46;
+      group.add(rail);
+      for (const y of [0.14, 0.27, 0.35]) {
+        const radius = 0.092 - ((y + 0.05) * 0.031) / 0.46;
+        beam(group, radius - 0.003, y, 0, 0.012, 0.029, 0.016).material = iron;
+      }
     } else if (i === 3) {
       const dome = new T.Mesh(new T.SphereGeometry(0.34, 24, 12), ivory);
       dome.scale.set(1.6, 0.8, 1);
@@ -325,12 +374,29 @@ function addLandmarks(scene: T.Scene) {
 
 const skies = ["#e6bca9", "#a3cfe0", "#d9a080", "#172d4c"];
 
-function createHarbor(
+export async function loadHarbor(signal: AbortSignal) {
+  const image = new Image();
+  image.src = asset("/media/vladivostok/relief.png");
+  const response = await fetch(asset("/media/vladivostok/blocks.bin"), {
+    signal,
+  });
+  if (!response.ok) throw Error("Missing geometry");
+  const [buffer] = await Promise.all([response.arrayBuffer(), image.decode()]);
+  return { image, blocks: new Int16Array(buffer) };
+}
+
+export function createHarbor(
   host: HTMLDivElement,
   image: HTMLImageElement,
   blocks: Int16Array,
   props: Props,
   fail: () => void,
+  director?: (
+    scene: T.Scene,
+    camera: T.PerspectiveCamera,
+    anchors: T.Vector3[],
+    sky: T.Color,
+  ) => (seconds: number) => void,
 ) {
   const renderer = new T.WebGLRenderer({ antialias: true });
   const canvas = renderer.domElement;
@@ -397,6 +463,8 @@ function createHarbor(
   const anchors = landmarks.map((place, i) =>
     point(place).setY(i % 2 ? 0.54 : 0.65),
   );
+  const shoot = director?.(scene, camera, anchors, sky);
+  if (shoot) controls.enabled = false;
   let visible = false;
   let flight:
     | {
@@ -471,7 +539,7 @@ function createHarbor(
   host.addEventListener("blur", stop);
 
   function schedule() {
-    if (visible && !frame) frame = requestAnimationFrame(draw);
+    if (!shoot && visible && !frame) frame = requestAnimationFrame(draw);
   }
   function draw(now: number) {
     frame = 0;
@@ -544,8 +612,23 @@ function createHarbor(
     visible = bounds.bottom > 0 && bounds.top < window.innerHeight;
     schedule();
   }
+  let shotTime = 0;
+  function renderShot(seconds: number) {
+    if (!shoot) return;
+    shotTime = seconds;
+    sky.copy(skyTarget);
+    fog.color.copy(sky);
+    fog.near = current.time === 3 ? 9 : 2;
+    fog.far = current.time === 3 ? 19 : 10;
+    motion.update(seconds, current.time, current.season);
+    shoot(seconds);
+    renderer.render(scene, camera);
+  }
   sizeCanvas();
-  const resize = new ResizeObserver(sizeCanvas);
+  const resize = new ResizeObserver(() => {
+    sizeCanvas();
+    renderShot(shotTime);
+  });
   resize.observe(host);
   const observer = new IntersectionObserver((entries) => {
     visible = entries[entries.length - 1].isIntersecting;
@@ -557,6 +640,7 @@ function createHarbor(
     flight = undefined;
   });
   return {
+    renderShot,
     free(enabled: boolean) {
       free = enabled;
       controls.enablePan = enabled;
@@ -643,19 +727,11 @@ export default function Harbor(props: Props) {
     api.current?.configure(props);
   }, [props.time, props.season, props.paused]);
   useEffect(() => {
-    const image = new Image();
     const fail = () => setFailed(true);
-    image.src = asset("/media/vladivostok/relief.png");
     let cancelled = false;
     const loading = new AbortController();
-    const geometry = fetch(asset("/media/vladivostok/blocks.bin"), {
-      signal: loading.signal,
-    }).then(async (response) => {
-      if (!response.ok) throw Error("Missing geometry");
-      return new Int16Array(await response.arrayBuffer());
-    });
-    Promise.all([image.decode(), geometry])
-      .then(([, blocks]) => {
+    loadHarbor(loading.signal)
+      .then(({ image, blocks }) => {
         if (cancelled || !host.current) return;
         const view = createHarbor(
           host.current,

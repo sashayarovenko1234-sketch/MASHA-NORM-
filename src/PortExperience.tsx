@@ -13,6 +13,7 @@ import { HarbourLight } from "./HarbourLight";
 import PortStory from "./PortStory";
 import "./port-experience.css";
 
+const Tour = lazy(() => import("./HarbourTour"));
 const Harbor = lazy(() => import("./Harbor"));
 const PortModels = lazy(() => import("./PortModels"));
 const day = ["Dawn", "Morning", "Sunset", "Night"];
@@ -153,6 +154,7 @@ type Props = {
 };
 export function PortExperience({ paused, reduce, toggle, onPlace, showAlbum }: Props) {
   const [skyline, openSkyline] = useState(false);
+  const [tour, showTour] = useState(() => new URLSearchParams(location.hash.split("?")[1]).get("view") === "tour");
   const [film, play] = useState(false);
   const [seasonal, switchMode] = useState(false);
   const [time, setTime] = useState(3);
@@ -164,10 +166,16 @@ export function PortExperience({ paused, reduce, toggle, onPlace, showAlbum }: P
   }
   return (
     <>
+      {tour && <Suspense fallback={<div role="status" className="tour-loading">Opening tour…</div>}>
+        <Tour still={paused} close={() => {
+          showTour(false);
+          if (location.hash.endsWith("?view=tour")) history.replaceState(null, "", "#city/vladivostok");
+        }}/>
+      </Suspense>}
       <section className="ce-cover" aria-label="Vladivostok panorama">
         <Panorama
           scene={seasonal ? season + 4 : time}
-          paused={paused || film || skyline}
+          paused={paused || film || skyline || tour}
         />
         <div className="port-intro">
           <a href="#country/RU">
@@ -177,6 +185,10 @@ export function PortExperience({ paused, reduce, toggle, onPlace, showAlbum }: P
           <h1>Vladivostok</h1>
           <p>Where the hills meet the Pacific</p>
           <div className="port-actions">
+            <button onClick={() => showTour(true)}>
+              <Icon name="play" size={18} />
+              Experience Vladivostok <small>1:00</small>
+            </button>
             <button onClick={() => play(true)}>
               <Icon name="play" size={18} />
               Watch film
@@ -274,12 +286,12 @@ export function PortExperience({ paused, reduce, toggle, onPlace, showAlbum }: P
         <Harbor
           time={time}
           season={season}
-          paused={paused || film || skyline}
+          paused={paused || film || skyline || tour}
           onPlace={onPlace}
         />
       </Viewport>
       <Viewport id="port-models">
-        <PortModels paused={paused || film || skyline} />
+        <PortModels paused={paused || film || skyline || tour} />
       </Viewport>
     </>
   );

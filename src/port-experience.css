@@ -447,3 +447,11 @@
   .port-index button {font-size:15px}
   .port-index .port-album-link {margin-left:1em}
 }
+
+.port-actions small {font-variant-numeric:tabular-nums;opacity:.72}
+.tour-loading {position:fixed;inset:0;display:grid;place-items:center;background:#081621;color:white;z-index:1000}
+@media(max-width:800px){
+  .port-actions {display:grid;grid-template-columns:1fr 1fr;width:fit-content}
+  .port-actions button:first-child {grid-column:span 2}
+  .port-actions button {justify-content:center;white-space:nowrap;gap:7px}
+}

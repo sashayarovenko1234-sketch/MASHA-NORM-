@@ -1,0 +1,194 @@
+html:has(.voyage[open]) {
+  overflow: hidden;
+}
+.voyage {
+  --amber: #f9d49e;
+  --pad: clamp(22px, 5vw, 110px);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  color: #fffaf0;
+  background: #06121e;
+  overflow: hidden;
+}
+.voyage-stage,
+.voyage:after,
+.voyage-message {
+  position: absolute;
+  inset: 0;
+}
+.voyage-stage {
+  pointer-events: none;
+}
+.voyage:after {
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(
+    #0413258c,
+    transparent 23%,
+    transparent 49%,
+    #0310215e 65%,
+    #041220f5
+  );
+}
+.voyage-top,
+.voyage-deck {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  z-index: 1;
+}
+.voyage-top,
+.voyage-controls,
+.voyage span,
+.voyage button,
+.voyage nav {
+  display: flex;
+  align-items: center;
+}
+.voyage-top,
+.voyage nav {
+  justify-content: space-between;
+}
+.voyage-top {
+  top: 4%;
+}
+.voyage-deck {
+  bottom: 4%;
+}
+.voyage button {
+  color: inherit;
+  background: none;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+}
+.voyage-top button,
+.voyage-controls button:first-child {
+  border-radius: 50%;
+  background: #07101e33;
+}
+.voyage span {
+  gap: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: clamp(10px, 0.82vw, 17px);
+  font-weight: 600;
+}
+.voyage i {
+  height: 1px;
+  width: 3vw;
+  background: currentColor;
+}
+.voyage-caption {
+  text-shadow: 0 2px 20px #0008;
+}
+.voyage-caption span {
+  color: var(--amber);
+}
+.voyage h2 {
+  font:
+    400 clamp(38px, 5vw, 110px)/1.14 "PT Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  margin: 0.2em 0 0.45em;
+}
+.voyage-controls {
+  gap: clamp(12px, 1.6vw, 36px);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.voyage-controls input {
+  flex: 1;
+  min-width: 0;
+  height: 3px;
+  margin: 0;
+  padding: 19px 0;
+  cursor: pointer;
+  appearance: none;
+  background: linear-gradient(var(--amber), var(--amber)) left center no-repeat
+    #ffffff52;
+  background-clip: content-box;
+  accent-color: var(--amber);
+}
+.voyage-controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fffaf0;
+}
+.voyage nav {
+  margin-top: 1.6vh;
+}
+.voyage nav button {
+  opacity: 0.72;
+  letter-spacing: 0.1em;
+  font-size: 12px;
+}
+.voyage b {
+  font-weight: 500;
+  letter-spacing: normal;
+  font-size: clamp(13px, 1.05vw, 20px);
+}
+.voyage button:is([aria-current="true"], [aria-pressed="true"], :hover) {
+  color: var(--amber);
+  opacity: 1;
+}
+.voyage-message {
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  pointer-events: none;
+  text-align: center;
+  padding: 24px;
+}
+@media (max-width: 960px) {
+  .voyage b {
+    display: none;
+  }
+  .voyage span {
+    letter-spacing: 0.12em;
+    gap: 9px;
+  }
+}
+@media (max-height: 540px) {
+  .voyage nav {
+    display: none;
+  }
+  .voyage h2 {
+    font-size: 30px;
+  }
+}
+.voyage button,
+.voyage-controls input {
+  border: none;
+}
+.voyage-top button,
+.voyage-controls button:first-child {
+  box-shadow: inset 0 0 0 1px #ffffff90;
+}
+.voyage-controls input {
+  box-sizing: content-box;
+  border-radius: 0;
+}
+.voyage nav button {
+  border-radius: 0;
+  border-top: 1px solid #ffffff47;
+  flex: 1;
+}
+.voyage nav button[aria-current="true"] {
+  border-top-color: currentColor;
+}
+.voyage button:focus-visible,
+.voyage input:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
