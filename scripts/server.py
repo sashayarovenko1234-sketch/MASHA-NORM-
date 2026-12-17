@@ -1,9 +1,15 @@
 """Локальный сервер ATLAS TRAVEL и хранилище проверенных транспортных предложений."""
 import argparse
+import errno
+import hashlib
+import socket
+import sys
+from http.client import HTTPConnection, HTTPException
 from airfares import lookup
 import json
 import math
 import sqlite3
+from contextlib import closing
 from datetime import date, datetime
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -21,10 +27,10 @@ def database():
     return connection
 
 def import_offers(path):
-    places = {p['id'] for p in json.loads((ROOT/'public/data/destinations.json').read_text())}
-    rows = json.loads(path.read_text())
+    places = {p['id'] for p in json.loads((ROOT/'public/data/destinations.json').read_text(encoding='utf-8'))}
+    rows = json.loads(path.read_text(encoding='utf-8-sig'))
     if not isinstance(rows,list): raise ValueError('Ожидается массив предложений')
-    with database() as conn:
+    with closing(database()) as conn, conn:
         for record in rows:
             if not isinstance(record,dict) or not all(k in record for k in REQUIRED):
                 raise ValueError('Неполная запись')
@@ -43,15 +49,37 @@ def import_offers(path):
             conn.execute('INSERT OR IGNORE INTO offers VALUES(?,?,?)',(record['url'],record['checked_at'],json.dumps(record,ensure_ascii=False,sort_keys=True)))
     return len(rows)
 
+INSTANCE = hashlib.sha256(str(ROOT).encode('utf-8')).hexdigest()
+
+class LocalHTTPServer(ThreadingHTTPServer):
+    # SO_REUSEADDR on Windows can bind two listeners to the same port.
+    allow_reuse_address = sys.platform != 'win32'
+
+    def server_bind(self):
+        if sys.platform == 'win32':
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
 class Server(SimpleHTTPRequestHandler):
+    # Windows registry associations can override module and media MIME types.
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+        '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4',
+        '.bin': 'application/octet-stream', '.ttf': 'font/ttf',
+    }
+
     def do_GET(self):
         parts=urlsplit(self.path)
+        if parts.path == '/api/instance':
+            self.json_response({'atlas': INSTANCE})
+            return
         if parts.path=='/api/airfares':
             self.json_response(lookup(DB,parse_qs(parts.query)))
             return
         if parts.path not in ('/api/offers','/api/routes'): return super().do_GET()
         params=parse_qs(parts.query)
-        with database() as conn:
+        with closing(database()) as conn, conn:
             rows=[json.loads(s) for s, in conn.execute('SELECT content FROM offers')]
         fields=FILTERS if parts.path=='/api/offers' else FILTERS[1:]
         selected=[r for r in rows if all(str(r[k])==params.get(k,[''])[0] for k in fields)]
@@ -69,6 +97,43 @@ class Server(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+def already_running(port):
+    connection = HTTPConnection('127.0.0.1', port, timeout=0.5)
+    try:
+        connection.request('GET', '/api/instance')
+        response = connection.getresponse()
+        return response.status == 200 and json.loads(response.read(256)) == {'atlas': INSTANCE}
+    except (HTTPException, OSError, ValueError):
+        return False
+    finally:
+        connection.close()
+
+
+def launch(port, open_browser):
+    handler = partial(Server, directory=str(ROOT / 'dist'))
+    for candidate in range(port, min(65536, port + (11 if open_browser else 1))):
+        try:
+            server = LocalHTTPServer(('127.0.0.1', candidate), handler)
+        except OSError as error:
+            if not open_browser or error.errno not in (errno.EADDRINUSE, errno.EACCES):
+                raise
+            if not already_running(candidate):
+                continue
+            server = None
+        actual = server.server_port if server else candidate
+        url = f'http://127.0.0.1:{actual}/'
+        print(f'ATLAS TRAVEL: {url}', flush=True)
+        if open_browser:
+            import webbrowser
+            if not webbrowser.open(url):
+                print('Open the address above in your browser.')
+        if server:
+            with server:
+                server.serve_forever()
+        return
+    raise OSError('No available ATLAS port. Close other servers and try again.')
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--open', action='store_true', help='Open the site in the default browser')
@@ -79,11 +144,7 @@ if __name__=='__main__':
         print(f'Обработано предложений: {import_offers(args.import_offers)}')
     else:
         if not (ROOT/'dist/index.html').exists(): parser.error('Сначала выполните npm run build')
-        with database(): pass
-        server=ThreadingHTTPServer(('127.0.0.1',args.port),partial(Server,directory=str(ROOT/'dist')))
-        print(f'ATLAS TRAVEL: http://127.0.0.1:{args.port}',flush=True)
-        if args.open:
-            import webbrowser
-            webbrowser.open(f'http://127.0.0.1:{args.port}')
-        server.serve_forever()
-
+        try:
+            launch(args.port, args.open)
+        except KeyboardInterrupt:
+            pass
