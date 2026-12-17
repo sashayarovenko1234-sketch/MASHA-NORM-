@@ -9,6 +9,7 @@ from airfares import lookup
 import json
 import math
 import sqlite3
+from contextlib import closing
 from datetime import date, datetime
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -29,7 +30,7 @@ def import_offers(path):
     places = {p['id'] for p in json.loads((ROOT/'public/data/destinations.json').read_text(encoding='utf-8'))}
     rows = json.loads(path.read_text(encoding='utf-8-sig'))
     if not isinstance(rows,list): raise ValueError('Ожидается массив предложений')
-    with database() as conn:
+    with closing(database()) as conn, conn:
         for record in rows:
             if not isinstance(record,dict) or not all(k in record for k in REQUIRED):
                 raise ValueError('Неполная запись')
@@ -78,7 +79,7 @@ class Server(SimpleHTTPRequestHandler):
             return
         if parts.path not in ('/api/offers','/api/routes'): return super().do_GET()
         params=parse_qs(parts.query)
-        with database() as conn:
+        with closing(database()) as conn, conn:
             rows=[json.loads(s) for s, in conn.execute('SELECT content FROM offers')]
         fields=FILTERS if parts.path=='/api/offers' else FILTERS[1:]
         selected=[r for r in rows if all(str(r[k])==params.get(k,[''])[0] for k in fields)]

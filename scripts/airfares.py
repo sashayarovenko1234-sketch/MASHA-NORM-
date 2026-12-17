@@ -3,6 +3,7 @@ import json
 import math
 import os
 import sqlite3
+from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
@@ -65,7 +66,7 @@ def lookup(db, params):
     key='|'.join([orig['iata'],dest['iata'],str(start),str(end)])
     now=datetime.now(timezone.utc)
     token=os.environ.get('TRAVELPAYOUTS_TOKEN')
-    with sqlite3.connect(db) as conn:
+    with closing(sqlite3.connect(db)) as conn, conn:
         conn.execute('CREATE TABLE IF NOT EXISTS fare_cache (route TEXT PRIMARY KEY, fetched TEXT NOT NULL, content TEXT NOT NULL)')
         old=conn.execute('SELECT fetched,content FROM fare_cache WHERE route=?',(key,)).fetchone()
         if old and (not token or now-datetime.fromisoformat(old[0])<timedelta(minutes=30)):
