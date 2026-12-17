@@ -1,0 +1,144 @@
+html:has(.skyline[open]) {overflow:hidden}
+.skyline[open] {
+  --warm:#f6cb90;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:clamp(12px,3vh,36px);
+  width:100%;
+  max-width:none;
+  height:100dvh;
+  max-height:none;
+  padding:0;
+  border:none;
+  background:#08151e;
+  color:#fff9ef;
+  overflow:auto;
+}
+.sky-top,.sky-controls,.sky-credit {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-inline:var(--gutter);
+  gap:12px;
+}
+.sky-top span {font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--warm)}
+.sky-top h2 {margin:6px 0 0;font-size:clamp(27px,4vw,70px)}
+.skyline button {
+  background:transparent;
+  border:1px solid #fff5;
+  border-radius:50%;
+  font-size:22px;
+  padding:0;
+  width:44px;
+  height:44px;
+  flex-shrink:0;
+}
+.skyline button:hover:not(:disabled) {background:#fff2}
+.sky-window {
+  flex:0 1 60dvh;
+  min-height:130px;
+  position:relative;
+  background-position:center;
+  background-repeat:repeat-x;
+  touch-action:none;
+  cursor:grab;
+  overflow:hidden;
+}
+.sky-window:active {cursor:grabbing}
+.sky-window:focus-visible {outline:1px solid var(--warm);outline-offset:-1px}
+.sky-controls input {
+  flex:1;
+  min-width:0;
+  padding:0;
+  height:40px;
+  cursor:ew-resize;
+  accent-color:var(--warm);
+  background:repeating-linear-gradient(90deg,#fffc 0 1px,transparent 1px 5%) center / 100% 20px no-repeat,
+             repeating-linear-gradient(90deg,#fff7 0 1px,transparent 1px 1%) center / 100% 9px no-repeat;
+  border:0;
+}
+.sky-credit {font-size:clamp(11px,1vw,17px);color:#c3d2db}
+.sky-credit a {color:var(--warm);text-align:right}
+.ce-cover .sky-entry {
+  position:absolute;
+  right:var(--gutter);
+  top:39%;
+  display:flex;
+  flex-direction:column;
+  padding:12px;
+  gap:7px;
+  text-shadow:0 1px 7px #000;
+  font-size:clamp(12px,.94vw,24px);
+}
+.sky-entry strong {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:4.7em;
+  aspect-ratio:1;
+  font-size:1.16em;
+  font-weight:500;
+  border-radius:50%;
+  backdrop-filter:blur(8px);
+  background:#05152166;
+  border:1px solid #fff7;
+}
+.sky-entry strong:before {
+  content:"";
+  position:absolute;
+  inset:-6px;
+  border:2px solid transparent;
+  border-block-color:#ffda9d;
+  border-radius:50%;
+  transform:rotate(-25deg);
+  transition:transform 1s cubic-bezier(.16,.76,.14,1);
+}
+.sky-entry:hover strong:before {transform:rotate(155deg)}
+.golden-ripples {
+  position:absolute;
+  left:0;top:54%;width:50%;height:20%;
+  clip-path:polygon(0 11%,36% 16%,48% 12%,73% 13%,83% 18%,92% 21%,100% 37%,98% 46%,70% 50%,57% 59%,37% 60%,37% 67%,0 90%);
+  mask-image:linear-gradient(transparent,black 24%,black 68%,transparent);
+}
+.port-haze {
+  position:absolute;
+  width:125%;
+  height:21%;
+  left:-15%;
+  top:32%;
+  pointer-events:none;
+  mix-blend-mode:screen;
+  background:radial-gradient(ellipse at 68% 58%,#b5d7ed38,transparent 33%),
+    radial-gradient(ellipse at 41% 53%,#e0e6ea45,transparent 22%),
+    radial-gradient(ellipse at 12% 46%,#d1e4ff2e,transparent 32%);
+  animation:sea-fog 22s ease-in-out infinite alternate;
+}
+@keyframes sea-fog {
+  from {transform:translateX(-11%) scaleY(.5);opacity:.2}
+  to {transform:translateX(15%);opacity:.88}
+}
+@media(min-aspect-ratio:3/2) and (hover:hover) {
+  .city-explorer:not(.is-still) .port-intro {
+    translate:calc(var(--pan,0px) * -.5) 0;
+    transition:translate .5s ease-out;
+  }
+}
+@media(max-aspect-ratio:3/2) {.golden-ripples{display:none}}
+@media(max-width:800px) {
+  .ce-cover .sky-entry {top:13%;font-size:11px;right:4%}
+  .sky-entry strong {width:3.5em}
+  .sky-entry span {display:none}
+  .sky-controls {gap:6px}
+}
+@media(max-height:500px){
+  .sky-top h2 {display:none}
+  .skyline[open] {gap:6px}
+  .skyline button {width:36px;height:36px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  [data-motion="on"] .skyline[open] {animation:sky-open .7s cubic-bezier(.22,.75,.22,1)}
+  [data-motion="on"] .city-explorer:not(.is-still) .skyline[open] .sky-window {animation:sky-arrive 1.15s ease-out}
+}
+@keyframes sky-open {from{opacity:0;transform:scale(.97)}}
+@keyframes sky-arrive {from{clip-path:inset(40% 0)} to{clip-path:inset(0)}}

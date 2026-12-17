@@ -17,6 +17,16 @@ with sync_playwright() as pw:
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.goto(url)
     cover = page.locator(".ce-cover")
+    cover.locator(".sky-entry").click()
+    panorama = page.locator(".sky-window")
+    page.wait_for_function("document.querySelector('.sky-window img').naturalWidth === 6303")
+    page.get_by_label("Pause panorama").click()
+    before = panorama.evaluate("el => el.style.backgroundPositionX")
+    panorama.press("ArrowRight")
+    assert before != panorama.evaluate("el => el.style.backgroundPositionX")
+    page.get_by_label("Magnify panorama").click()
+    page.keyboard.press("Escape")
+    expect(page.locator(".skyline")).to_have_count(0)
     for mode, scenes in [("Seasons", ["spring", "summer", "autumn", "winter"]),
                          ("Time of day", ["dawn", "morning", "sunset", "lights"])]:
         cover.get_by_text(mode).click()

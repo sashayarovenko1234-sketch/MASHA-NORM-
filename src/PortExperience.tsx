@@ -8,6 +8,8 @@ import {
 } from "react";
 import { asset } from "./assets";
 import { Icon } from "./Icon";
+import { Skyline } from "./Skyline";
+import { HarbourLight } from "./HarbourLight";
 import PortStory from "./PortStory";
 import "./port-experience.css";
 
@@ -116,6 +118,8 @@ function Panorama({ scene, paused }: { scene: number; paused: boolean }) {
                 e.currentTarget.src = asset("media/vladivostok-wide.webp");
             }}
           />
+          {!paused && display === 3 && <HarbourLight/>}
+          {!paused && [0, 3, 5].includes(display) && <div className="port-haze"/>}
           {display === 3 && (
             <div className="port-beacons">
               <i />
@@ -147,6 +151,7 @@ type Props = {
   onPlace: (id: string) => void;
 };
 export function PortExperience({ paused, reduce, toggle, onPlace }: Props) {
+  const [skyline, openSkyline] = useState(false);
   const [film, play] = useState(false);
   const [seasonal, switchMode] = useState(false);
   const [time, setTime] = useState(3);
@@ -161,7 +166,7 @@ export function PortExperience({ paused, reduce, toggle, onPlace }: Props) {
       <section className="ce-cover" aria-label="Vladivostok panorama">
         <Panorama
           scene={seasonal ? season + 4 : time}
-          paused={paused || film}
+          paused={paused || film || skyline}
         />
         <div className="port-intro">
           <a href="#country/RU">
@@ -181,6 +186,10 @@ export function PortExperience({ paused, reduce, toggle, onPlace }: Props) {
             </button>
           </div>
         </div>
+        <button className="sky-entry" aria-label="360° panorama from 2007" onClick={() => openSkyline(true)}>
+          <strong>360°</strong><span>2007 archive</span>
+        </button>
+        {skyline && <Skyline paused={paused} close={() => openSkyline(false)}/>}
         <div className="port-deck">
           <div className="port-index">
             <button onClick={() => visit("port-places")}>
@@ -260,12 +269,12 @@ export function PortExperience({ paused, reduce, toggle, onPlace }: Props) {
         <Harbor
           time={time}
           season={season}
-          paused={paused || film}
+          paused={paused || film || skyline}
           onPlace={onPlace}
         />
       </Viewport>
       <Viewport id="port-models">
-        <PortModels paused={paused || film} />
+        <PortModels paused={paused || film || skyline} />
       </Viewport>
     </>
   );

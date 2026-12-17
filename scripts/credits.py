@@ -35,6 +35,8 @@ for place in places:
         )
 
 voyage = [
+    ("360° city panorama · uploaded in 2007", "Ns Gh", "CC BY-SA 3.0",
+     "Владивосток._Панорама_города_360_-_panoramio.jpg"),
     ("Golden Bridge at night", "Svetlov Artem", "CC0",
      "Vladivostok_Golden_bridge_night.jpg"),
     ("Golden Bridge from above", "Otto Graf", "CC BY-SA 4.0",

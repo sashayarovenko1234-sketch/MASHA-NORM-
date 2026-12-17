@@ -122,7 +122,7 @@
     serif;
   text-shadow: 0 1px 14px #000b;
 }
-.ce-cover button {
+.ce-cover button:where(:not(.skyline button)) {
   border: none;
   background: none;
   padding: 0;
@@ -195,7 +195,7 @@
   border-color: var(--gold);
   color: var(--gold);
 }
-.port-modes button:last-child {
+.port-modes button[aria-label] {
   margin-left: auto;
   border: 1px solid #fff7;
   border-radius: 50%;

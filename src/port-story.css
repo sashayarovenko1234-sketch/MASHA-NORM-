@@ -200,3 +200,23 @@ html:has(.port-screen[open]) {
   transition: none;
   animation: none;
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  #port-story[data-paused="false"] .port-negative[data-active="true"][data-moving="true"] {
+    animation:none;
+    scale:calc(1.09 + var(--approach,0) * .16);
+    transition:scale .65s cubic-bezier(.16,.7,.25,1), opacity .8s;
+  }
+  .port-stage img:nth-of-type(1) {transform-origin:40% 43%}
+  .port-stage img:nth-of-type(3) {transform-origin:48% 39%}
+  #port-story[data-paused="false"] .port-caption {
+    translate:0 calc(var(--approach,0) * -32px);
+    transition:translate .55s;
+  }
+}
+@media (hover:hover) {
+  .sky-window {cursor:ew-resize}
+  .sky-window:active {cursor:grabbing}
+  .port-bar button,.port-controls button {transition:background .28s, color .28s, transform .35s}
+  .port-bar button:hover,.port-controls button:hover {transform:translateY(-3px)}
+}

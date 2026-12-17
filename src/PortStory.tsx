@@ -218,12 +218,16 @@ export default function PortStory({
       const travel = height - element.firstElementChild!.clientHeight;
       if (travel <= 0) return;
       const progress = Math.max(0, Math.min(1, -top / travel));
-      select(Math.round(progress * (frames.length - 1)));
+      const position = progress * (frames.length - 1);
+      const nearest = Math.round(position);
+      element.style.setProperty("--approach", String(position - nearest));
+      select(nearest);
     }
     sync();
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
     return () => {
+      element.style.removeProperty("--approach");
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
     };
