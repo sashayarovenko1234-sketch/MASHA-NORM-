@@ -4,7 +4,7 @@
 
 ## Запуск готового сайта
 
-Скачайте [ATLAS TRAVEL для Windows 10/11 x64](https://github.com/sashayarovenko1234-sketch/MASHA-NORM-/archive/refs/tags/atlas-windows-v4.zip). В архив входит Python 3.13.17 и его лицензия в runtime/LICENSE.txt.
+Скачайте [ATLAS TRAVEL для Windows 10/11 x64](https://github.com/sashayarovenko1234-sketch/MASHA-NORM-/archive/refs/tags/atlas-windows-v6.zip). В архив входит Python 3.13.17 и его лицензия в runtime/LICENSE.txt.
 
 1. В Проводнике выберите «Извлечь все» и укажите папку в своём профиле, например «Документы».
 2. Откройте распакованную папку и дважды нажмите `Start ATLAS.cmd`.
@@ -132,3 +132,11 @@ Explore in 3D открывает рельеф города с четырьмя �
 - Из #map/vladivostok?cinema=1 кнопка Fly to Vladivostok открывает город. В Explore in 3D выберите Free flight. WASD перемещают камеру, Q и E меняют высоту, мышь вращает и приближает. На сенсорном экране перемещайте вид двумя пальцами.
 - Photo atlas или #city/vladivostok?view=gallery открывает 372 фотографии 70 мест. Фильтры выбирают категорию, место и сезон. Сезон отмечен при наличии даты съёмки или указания в источнике. Откройте фотографию, чтобы листать свайпом или стрелками, читать советы по съёмке и перейти к оригиналу. Из карточки места доступны только его кадры.
 - В scripts/check-album.py проверяются фильтры, просмотр и переходы галереи. Аргумент — корневой URL со слешем в конце. Источники фотографий хранятся в src/data/port-photos.json, геометрия рельефа и застройки — в public/media/vladivostok.
+
+## Владивосток V6 · Experience Vladivostok
+
+[Открыть экскурсию](https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/#city/vladivostok?view=tour) или нажать Experience Vladivostok на обложке города. Минутный маршрут состоит из шести сцен по 10 секунд. Камера следует за сухогрузом, проходит под Золотым мостом, облетает Русский мост и маяк. Начало на рассвете, финал ночью. Это стилизованный рельеф и модели WebGL 2. При отсутствии поддержки доступен отдельный Watch film.
+
+Внизу доступны пауза, перемотка, выбор главы и повтор. Esc закрывает просмотр. Sound включает синтезированные волны, ветер и гудки. Звуковая атмосфера независима от перемотки. При сокращении движения нажмите Play для старта. Смена вкладки приостанавливает показ.
+
+Проверка полного маршрута через Playwright в Chromium — `python scripts/check-tour.py https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/`. В Windows CI работает сокращённая проверка в Edge.
