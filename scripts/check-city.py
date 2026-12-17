@@ -3,7 +3,7 @@ from pathlib import Path
 import os,json,shutil,sys
 from playwright.sync_api import sync_playwright,expect
 root=Path(__file__).resolve().parents[1]
-stops=json.loads((root/'src/data/vladivostok-places.json').read_text())
+stops=json.loads((root/'src/data/vladivostok-places.json').read_text(encoding='utf-8'))
 names={s['name'] for s in stops}
 assert len(names)==len(stops)==len(set(s['id'] for s in stops))
 for s in stops:

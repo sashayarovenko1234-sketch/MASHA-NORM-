@@ -5,7 +5,7 @@ import json, os, shutil, sys
 from statistics import median
 from math import floor
 
-data=json.loads(Path('src/data/indicators.json').read_text())
+data=json.loads(Path('src/data/indicators.json').read_text(encoding='utf-8'))
 out=Path('qa/metrics')
 out.mkdir(parents=True,exist_ok=True)
 url=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:3048/'

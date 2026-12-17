@@ -15,7 +15,7 @@ ENDPOINT = 'https://api.travelpayouts.com/aviasales/v3/prices_for_dates'
 
 @lru_cache(maxsize=1)
 def airports():
-    return json.loads((ROOT/'src/data/airports.json').read_text())
+    return json.loads((ROOT/'src/data/airports.json').read_text(encoding='utf-8'))
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):

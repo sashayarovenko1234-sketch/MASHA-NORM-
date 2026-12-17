@@ -3,7 +3,7 @@ from pathlib import Path
 import colorsys, json, statistics
 from PIL import Image
 root = Path(__file__).resolve().parents[1]
-places = json.loads((root/'public/data/destinations-en.json').read_text())
+places = json.loads((root/'public/data/destinations-en.json').read_text(encoding='utf-8'))
 colors = {}
 images = set()
 manual = dict(JP='9a4939', NO='386566', IT='925e36', MV='247575', AE='8a6935', CH='3e6650', RU='23557a')
@@ -34,5 +34,5 @@ for iso in sorted({p['iso'] for p in places}):
     lum=sum(w*(c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4) for w,c in zip((.2126,.7152,.0722),channels))
     assert 1.05/(lum+.05)>=4.5, (iso,color)
     rules.append(f'main[data-country="{iso}"] {{ --destination: #{color}; }}')
-(root/'src/palettes.css').write_text('\n'.join(rules)+'\n')
+(root/'src/palettes.css').write_text('\n'.join(rules)+'\n', encoding='utf-8')
 print(f'{len(images)} photos decoded with credit fields. {len(rules)-1} country accents checked against white.')
