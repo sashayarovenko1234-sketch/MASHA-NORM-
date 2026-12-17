@@ -348,3 +348,20 @@ body:has(.screening-room[open]) {
     height: 32px;
   }
 }
+.port-arrival::view-transition-image-pair(root) {
+  background: #537389 var(--flight-clouds) center / cover;
+  background-blend-mode: screen;
+}
+.port-arrival::view-transition-old(root) {
+  animation: port-descend .8s ease-in both;
+  transform-origin: 60% 48%;
+}
+.port-arrival::view-transition-new(root) {
+  animation: port-land 1s .57s cubic-bezier(.15,.7,.3,1) both;
+}
+@keyframes port-descend {
+  to {opacity:0; transform:scale(3.2);filter:brightness(1.6)}
+}
+@keyframes port-land {
+  from {opacity:0; transform:scale(1.35); filter:brightness(2)}
+}

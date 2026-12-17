@@ -392,3 +392,25 @@ main:has(.atlas-map[data-cinema="true"]) {
 .atlas-map[data-cinema="true"] .map-panel[data-idle="true"] .earth:focus {
   outline: none;
 }
+
+.port-descent {
+  position:absolute;
+  bottom:148px;
+  left:26px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#fff9ed;
+  background:#102036e6;
+  padding:12px 19px;
+  border-radius:40px;
+  border:1px solid #accde866;
+  font-size:14px;
+  backdrop-filter:blur(14px);
+}
+.port-descent:hover {color:#ffd39e;border-color:currentColor}
+.map-panel:not(:has(.map-card)) .port-descent {bottom:34px}
+@media (max-width:760px) {
+  .port-descent {left:12px;bottom:180px;padding:10px 14px}
+  .map-panel:not(:has(.map-card)) .port-descent {bottom:50px}
+}

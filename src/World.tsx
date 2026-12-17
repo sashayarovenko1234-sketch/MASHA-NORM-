@@ -693,6 +693,11 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
             red from 250,000 ₽ · grey when unavailable
           </div>
         )}
+        {p.id === "vladivostok" && selected && (
+          <a className="port-descent" href="#city/vladivostok">
+            <Icon name="plane" size={18}/> Fly to Vladivostok
+          </a>
+        )}
         {pins && preview && (
           <a href={"#place/" + preview.id} className="map-card">
             {preview.image && <img src={preview.image} alt="" />}

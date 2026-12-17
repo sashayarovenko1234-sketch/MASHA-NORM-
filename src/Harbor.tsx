@@ -1,3 +1,4 @@
+import { createHarborMotion } from "./HarborMotion";
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -28,14 +29,14 @@ function point({ lat, lon }: (typeof landmarks)[number]) {
   return new T.Vector3((x * width) / 4, 0, (z * width) / 4);
 }
 
-function terrain(image: HTMLImageElement, scene: T.Scene) {
+function terrain(image: HTMLImageElement, scene: T.Scene, blocks: Int16Array) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1024;
   const ctx = canvas.getContext("2d")!;
   ctx.drawImage(image, 0, 0);
   // R = metres, G = land / park mask, B = street coverage.
   const data = ctx.getImageData(0, 0, 1024, 1024).data;
-  const ground = new T.PlaneGeometry(width, width, 384, 384);
+  const ground = new T.PlaneGeometry(width, width, 320, 320);
   ground.rotateX(-Math.PI / 2);
   const position = ground.attributes.position;
   const colors = new T.BufferAttribute(new Float32Array(position.count * 3), 3);
@@ -60,63 +61,150 @@ function terrain(image: HTMLImageElement, scene: T.Scene) {
     position.setY(
       i,
       data[index] > 3 || (data[index + 2] < 5 && data[index])
-        ? 0.025 + data[index] * 0.0036
+        ? 0.009 + data[index] * 0.00195
         : -0.065,
     );
   }
   ground.computeVertexNormals();
   ground.setAttribute("color", colors);
-  scene.add(
-    new T.Mesh(
-      ground,
-      new T.MeshStandardMaterial({ vertexColors: true, flatShading: true }),
-    ),
+  const land = new T.Mesh(
+    ground,
+    new T.MeshLambertMaterial({ vertexColors: true }),
   );
+  land.receiveShadow = true;
+  scene.add(land);
+  // Match the exact diagonal and vertex heights of PlaneGeometry's two triangles per cell.
+  const cells = ground.parameters.widthSegments;
+  function elevation(x: number, z: number) {
+    const u = (x / width + 0.5) * cells,
+      v = (z / width + 0.5) * cells;
+    const i = Math.floor(u),
+      j = Math.floor(v),
+      a = u - i,
+      b = v - j;
+    const start = i + j * (cells + 1);
+    const north = position.getY(start),
+      south = position.getY(start + cells + 2);
+    const east = position.getY(start + 1),
+      west = position.getY(start + cells + 1);
+    return a + b <= 1
+      ? north * (1 - a - b) + east * a + west * b
+      : south * (a + b - 1) + east * (1 - b) + west * (1 - a);
+  }
 
-  // Stylised, repeatable skyline along the mapped streets.
-  const blocks = new T.InstancedMesh(
-    new T.BoxGeometry(),
-    new T.MeshStandardMaterial(),
-    12500,
+  // OpenFreeMap z14 relative to tile 14196 / 6016. Positive counts are
+  // footprints with a height and triangulated roof. Negative counts are streets.
+  const units = width / 65536;
+  const vertices: number[] = [],
+    faces: number[] = [],
+    facades: number[] = [],
+    rooftops: number[] = [],
+    streets: number[] = [];
+  const palette = ["#f1e4ce", "#c2cacc", "#a9b5b8", "#c99874", "#99aabb"].map(
+    (c) => new T.Color(c),
   );
-  const transform = new T.Object3D();
+  let cursor = 0;
+  while (cursor < blocks.length) {
+    const count = blocks[cursor++];
+    if (count < 0) {
+      let prev: T.Vector3 | undefined;
+      for (let j = 0; j < -count; j++) {
+        const x = blocks[cursor++] * units,
+          z = blocks[cursor++] * units;
+        const next = new T.Vector3(x, elevation(x, z) + 0.007, z);
+        if (prev && prev.y > 0 && next.y > 0)
+          streets.push(prev.x, prev.y, prev.z, x, next.y, z);
+        prev = next;
+      }
+      continue;
+    }
+    const height = blocks[cursor++],
+      first = vertices.length / 3;
+    const tint = palette[cursor % palette.length];
+    let peak = 0,
+      base = Infinity;
+    for (let j = 0; j < count; j++) {
+      const x = blocks[cursor++] * units,
+        z = blocks[cursor++] * units;
+      const y = elevation(x, z);
+      peak = Math.max(peak, y);
+      base = Math.min(base, y);
+      vertices.push(x, 0, z, x, 0, z);
+      facades.push(
+        tint.r * 0.48,
+        tint.g * 0.48,
+        tint.b * 0.48,
+        tint.r,
+        tint.g,
+        tint.b,
+      );
+      const a = first + j * 2,
+        b = first + ((j + 1) % count) * 2;
+      faces.push(a, b, b + 1, a, b + 1, a + 1);
+    }
+    const roof = peak + Math.max(height, 7) * 0.00235;
+    for (let j = 0; j < count; j++) {
+      vertices[(first + j * 2) * 3 + 1] = base - 0.01;
+      vertices[(first + j * 2) * 3 + 4] = roof;
+    }
+    if (height > 12 || first % 6 === 0)
+      rooftops.push(vertices[first * 3], roof + 0.002, vertices[first * 3 + 2]);
+    for (let j = 0; j < count - 2; j++) {
+      const a = blocks[cursor++],
+        b = blocks[cursor++],
+        c = blocks[cursor++];
+      faces.push(first + 2 * a + 1, first + 2 * c + 1, first + 2 * b + 1);
+    }
+  }
+  const buildings = new T.BufferGeometry();
+  buildings.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+  buildings.setAttribute("color", new T.Float32BufferAttribute(facades, 3));
+  buildings.setIndex(faces);
+  const city = new T.Mesh(
+    buildings,
+    new T.MeshStandardMaterial({
+      vertexColors: true,
+      flatShading: true,
+      side: T.DoubleSide,
+    }),
+  );
+  city.castShadow = city.receiveShadow = true;
+  scene.add(city);
+  const roadLines = new T.BufferGeometry();
+  roadLines.setAttribute("position", new T.Float32BufferAttribute(streets, 3));
+  const lane = new T.LineBasicMaterial({ transparent: true, opacity: 0.65 });
+  scene.add(new T.LineSegments(roadLines, lane));
+  const trees = new T.InstancedMesh(
+    new T.ConeGeometry(0.019, 0.065, 5),
+    new T.MeshLambertMaterial(),
+    9500,
+  );
+  const tree = new T.Object3D();
   let seed = 43;
   function random() {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   }
-  const rooftops: number[] = [];
   let count = 0;
-  for (let i = 0; i < 90000 && count < blocks.count; i++) {
-    const x = Math.floor(250 + random() * 520);
-    const y = Math.floor(80 + random() * 460);
-    const index = (x + y * 1024) * 4;
-    if (data[index] < 6 || data[index + 1] > 115 || data[index + 2] < 12)
-      continue;
-    const h = 0.07 + random() ** 3 * 0.24;
-    transform.position.set(
-      (x / 1024 - 0.5) * width,
-      data[index] * 0.0036 + h / 2,
-      (y / 1024 - 0.5) * width,
-    );
-    transform.scale.set(0.045 + random() * 0.045, h, 0.05);
-    transform.rotation.y = Math.floor(x / 50) * 0.3;
-    transform.updateMatrix();
-    if (i % 6 === 0)
-      rooftops.push(
-        transform.position.x,
-        transform.position.y + h / 2 + 0.006,
-        transform.position.z,
-      );
-    blocks.setMatrixAt(count, transform.matrix);
-    blocks.setColorAt(
-      count,
-      color.set(random() > 0.25 ? "#dad6c9" : "#8094a6"),
-    );
+  for (let i = 0; i < 100000 && count < trees.count; i++) {
+    const u = random() * 560 + 190,
+      v = random() * 700 + 100;
+    const index = (Math.floor(v) * 1024 + Math.floor(u)) * 4;
+    if (data[index + 1] < 190 || data[index + 2] > 5) continue;
+    const x = (u / 1024 - 0.5) * width,
+      z = (v / 1024 - 0.5) * width,
+      y = elevation(x, z);
+    if (y < 0.03) continue;
+    tree.position.set(x, y + 0.012, z);
+    tree.scale.setScalar(0.6 + random() * 0.7);
+    tree.updateMatrix();
+    trees.setMatrixAt(count, tree.matrix);
+    trees.setColorAt(count, color.setScalar(0.45 + random() * 0.5));
     count++;
   }
-  blocks.count = count;
-  scene.add(blocks);
+  trees.count = count;
+  trees.castShadow = trees.receiveShadow = true;
+  scene.add(trees);
   const cityLights = new T.BufferGeometry();
   cityLights.setAttribute(
     "position",
@@ -124,17 +212,19 @@ function terrain(image: HTMLImageElement, scene: T.Scene) {
   );
   const lights = new T.Points(
     cityLights,
-    new T.PointsMaterial({ color: 0xffcb78, size: 0.025 }),
+    new T.PointsMaterial({ color: 0xffcb78, size: 0.012 }),
   );
   scene.add(lights);
   let lastSeason = -1;
   return (season: number, time: number) => {
     lights.visible = time === 3;
+    lane.color.set(time === 3 ? 0xf0ac54 : 0xdfd7bd);
+    lane.opacity = time === 3 ? 0.62 : 0.35;
+    trees.material.color.set(tints[season]);
     if (lastSeason === season) return;
     lastSeason = season;
     indices.forEach((offset, i) => {
-      const green =
-        data[offset + 1] > 130 || data[offset] > 120 || !data[offset + 2];
+      const green = data[offset + 1] > 130 || data[offset] > 120;
       color
         .copy(green ? tints[season] : stone)
         .lerp(road, data[offset + 2] / 250);
@@ -185,36 +275,60 @@ function addLandmarks(scene: T.Scene) {
     } else {
       const span = i === 0 ? 0.8 : 1.53;
       group.rotation.y = i === 0 ? Math.PI / 2 : 0.73;
-      const cables = [];
-      beam(group, 0, 0.34, 0, span * 1.72, 0.05, 0.1, true);
+      const cables: number[] = [];
+      const deck = i === 0 ? 0.155 : 0.175;
+      const top = i === 0 ? 0.47 : 0.68;
+      const road = beam(group, 0, deck - 0.012, 0, span * 1.72, 0.019, 0.076);
+      road.material = new T.MeshStandardMaterial({ color: 0x5b6870 });
       for (const side of [-1, 1]) {
+        beam(group, 0, deck, side * 0.039, span * 1.72, 0.005, 0.004, true);
         const x = (side * span) / 2;
-        beam(group, x, 0.5, 0, 0.05, 1, 0.065);
-        for (let j = -7; j <= 7; j++) {
-          cables.push(
+        beam(group, x, 0.025, 0, 0.06, 0.085, 0.126);
+        beam(group, x, deck - 0.024, 0, 0.025, 0.02, 0.133);
+        for (const edge of [-1, 1]) {
+          const foot = i === 0 ? 0.027 : 0.076;
+          const cap = i === 0 ? 0.082 : 0.011;
+          const leg = beam(
+            group,
             x,
-            1 - Math.abs(j) * 0.016,
-            0,
-            x + j * span * 0.05,
-            0.36,
-            0,
+            top / 2,
+            (edge * (foot + cap)) / 2,
+            0.022,
+            top,
+            0.019,
           );
+          leg.rotation.x = Math.atan2(edge * (cap - foot), top);
+          beam(group, x, top, edge * cap, 0.016, 0.009, 0.017, true);
+          for (let j = -13; j <= 13; j++) {
+            const h = top - 0.025 - Math.abs(j) * 0.009;
+            const z = edge * T.MathUtils.lerp(foot, cap, h / top);
+            const reach = side * j > 0 ? 0.025 : 0.035;
+            cables.push(x, h, z, x + j * span * reach, deck, edge * 0.038);
+          }
         }
       }
       const lines = new T.BufferGeometry();
       lines.setAttribute("position", new T.Float32BufferAttribute(cables, 3));
       group.add(
-        new T.LineSegments(lines, new T.LineBasicMaterial({ color: 0xffdfac })),
+        new T.LineSegments(
+          lines,
+          new T.LineBasicMaterial({
+            color: 0xfff1d8,
+            transparent: true,
+            opacity: 0.73,
+          }),
+        ),
       );
     }
   });
 }
 
 const skies = ["#e6bca9", "#a3cfe0", "#d9a080", "#172d4c"];
-const seas = ["#376884", "#167589", "#2a566d", "#092642"];
+
 function createHarbor(
   host: HTMLDivElement,
   image: HTMLImageElement,
+  blocks: Int16Array,
   props: Props,
   fail: () => void,
 ) {
@@ -243,44 +357,45 @@ function createHarbor(
   const sun = new T.DirectionalLight(0xffdfbb, 2);
   const light = new T.HemisphereLight(0xeaf7ff, 0xd4b890, 1.4);
   scene.add(light, sun);
-  const paint = terrain(image, scene);
-  addLandmarks(scene);
-  const water = new T.ShaderMaterial({
-    uniforms: {
-      clock: { value: 0 },
-      sea: { value: new T.Color(seas[props.time]) },
-      sky: { value: sky },
-      haze: { value: 0 },
-    },
-    vertexShader: `
-      varying vec3 pos;
-      void main(){
-        pos = (modelMatrix*vec4(position,1.)).xyz;
-        gl_Position = projectionMatrix*viewMatrix*vec4(pos,1.);
-      }`,
-    fragmentShader: `
-      varying vec3 pos;
-      uniform float clock, haze;
-      uniform vec3 sea,sky;
-      void main(){
-        float wave = sin(pos.z*64.+sin(pos.x*8.+clock)+clock*1.3);
-        wave *= sin(pos.z*85.+pos.x*4.+sin(pos.x*13.)-clock*.5);
-        float glint = pow(max(0.,wave),12.) * sin(pos.x*12.+pos.z*23.-clock);
-        float distanceToEye = length(cameraPosition-pos);
-        vec3 color=sea + sky*(.012*wave+.16*max(0.,glint));
-        gl_FragColor=vec4(mix(color,sky,smoothstep(haze,haze+10.,distanceToEye)),1.);
-        #include <colorspace_fragment>
-      }`,
+  const gl = renderer.getContext();
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const software =
+    info &&
+    /swiftshader|llvmpipe|software/i.test(
+      gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+    );
+  const compact = software || window.matchMedia("(max-width:760px)").matches;
+  renderer.shadowMap.enabled = !software;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  sun.castShadow = true;
+  const resolution = compact ? 1024 : 2048;
+  sun.shadow.mapSize.set(resolution, resolution);
+  Object.assign(sun.shadow.camera, {
+    left: -10,
+    right: 10,
+    bottom: -10,
+    top: 10,
+    near: 0.1,
+    far: 44,
   });
-  const sea = new T.Mesh(new T.PlaneGeometry(90, 90), water);
-  sea.rotation.x = -Math.PI / 2;
-  scene.add(sea);
-
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -0.00015;
+  sun.shadow.normalBias = 0.004;
+  const paint = terrain(image, scene, blocks);
+  addLandmarks(scene);
+  const motion = createHarborMotion(scene, {
+    sky,
+    fog,
+    time: props.time,
+    season: props.season,
+  });
+  let elapsed = 0;
   const buttons = Array.from(
     host.querySelectorAll<HTMLButtonElement>(".vh-pin"),
   );
   const anchors = landmarks.map((place, i) =>
-    point(place).setY(i % 2 ? 0.6 : 1),
+    point(place).setY(i % 2 ? 0.54 : 0.65),
   );
   let visible = false;
   let flight:
@@ -296,7 +411,65 @@ function createHarbor(
   let frame = 0;
   let last = 0;
   const skyTarget = new T.Color();
-  const seaTarget = new T.Color();
+  // Free flight keeps the horizon stable and limits navigation to the loaded tile.
+  let free = false;
+  const held = new Set<string>();
+  const commands = [
+    "w",
+    "s",
+    "a",
+    "d",
+    "q",
+    "e",
+    "arrowleft",
+    "arrowright",
+    "arrowup",
+    "arrowdown",
+  ];
+  function key(event: KeyboardEvent) {
+    const command = event.key.toLowerCase();
+    if (
+      !free ||
+      !commands.includes(command) ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    if (event.type === "keydown") held.add(command);
+    else held.delete(command);
+    schedule();
+  }
+  function stop() {
+    held.clear();
+  }
+  function navigate(dt: number) {
+    const axis = (positive: string, negative: string) =>
+      Number(held.has(positive)) - Number(held.has(negative));
+    const forward = camera
+      .getWorldDirection(new T.Vector3())
+      .setY(0)
+      .normalize();
+    const right = forward.clone().cross(camera.up);
+    const speed = dt * Math.min(6, controls.getDistance() * 0.7);
+    const shift = forward
+      .multiplyScalar(axis("w", "s") + axis("arrowup", "arrowdown"))
+      .addScaledVector(right, axis("d", "a") + axis("arrowright", "arrowleft"))
+      .multiplyScalar(speed);
+    shift.y = axis("e", "q") * speed;
+    const dest = controls.target
+      .clone()
+      .add(shift)
+      .clamp(new T.Vector3(-10, 0, -10), new T.Vector3(10, 6, 10));
+    camera.position.add(dest.clone().sub(controls.target));
+    controls.target.copy(dest);
+    controls.update();
+  }
+  host.addEventListener("keydown", key);
+  host.addEventListener("keyup", key);
+  host.addEventListener("blur", stop);
+
   function schedule() {
     if (visible && !frame) frame = requestAnimationFrame(draw);
   }
@@ -304,6 +477,14 @@ function createHarbor(
     frame = 0;
     const dt = Math.max(0, Math.min(0.08, (now - last) / 1000));
     last = now;
+    if (free && held.size) navigate(dt);
+    if (free) {
+      const limited = controls.target
+        .clone()
+        .clamp(new T.Vector3(-10, 0, -10), new T.Vector3(10, 6, 10));
+      camera.position.add(limited.clone().sub(controls.target));
+      controls.target.copy(limited);
+    }
     if (flight) {
       const t = T.MathUtils.smoothstep(now - flight.start, 0, 1000);
       controls.target.lerpVectors(flight.center, flight.destination, t);
@@ -315,11 +496,10 @@ function createHarbor(
     const blend = current.paused ? 1 : Math.min(1, dt * 5);
     sky.lerp(skyTarget, blend);
     fog.color.copy(sky);
-    water.uniforms.sea.value.lerp(seaTarget, blend);
-    if (!current.paused) water.uniforms.clock.value += dt;
+    if (!current.paused) elapsed += dt;
     fog.near = controls.getDistance() * 0.93;
     fog.far = fog.near + 10;
-    water.uniforms.haze.value = fog.near;
+    motion.update(elapsed, current.time, current.season);
     renderer.render(scene, camera);
     buttons.forEach((button, i) => {
       const p = anchors[i].clone().project(camera);
@@ -332,7 +512,7 @@ function createHarbor(
       button.style.left = (p.x + 1) * 50 + "%";
       button.style.top = (1 - p.y) * 50 + "%";
     });
-    if (!current.paused || flight) schedule();
+    if (!current.paused || flight || held.size) schedule();
   }
   function fly(destination: T.Vector3, to: T.Vector3) {
     if (current.paused) {
@@ -353,7 +533,9 @@ function createHarbor(
   function sizeCanvas() {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.45, 1800 / w));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, 1.45, (compact ? 960 : 1800) / w),
+    );
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -375,14 +557,27 @@ function createHarbor(
     flight = undefined;
   });
   return {
+    free(enabled: boolean) {
+      free = enabled;
+      controls.enablePan = enabled;
+      controls.screenSpacePanning = false;
+      controls.enableZoom = enabled;
+      controls.minDistance = enabled ? 0.85 : 2;
+      if (enabled) {
+        flight = undefined;
+        host.focus({ preventScroll: true });
+      } else stop();
+      schedule();
+    },
     configure(next: Props) {
       current = next;
       if (next.paused) flight = undefined;
       skyTarget.set(skies[next.time]);
-      seaTarget.set(seas[next.time]);
+      renderer.shadowMap.needsUpdate = true;
       light.intensity = next.time === 3 ? 0.5 : 1.55;
       sun.intensity = next.time === 3 ? 0.4 : 2;
-      sun.position.set(next.time < 2 ? 8 : -8, next.time === 1 ? 12 : 4, -4);
+      sun.position.set(next.time < 2 ? 16 : -16, next.time === 1 ? 22 : 8, -8);
+      sun.color.set([0xffceb3, 0xfff8df, 0xffb467, 0xacc4ff][next.time]);
       paint(next.season, next.time);
       schedule();
     },
@@ -408,6 +603,11 @@ function createHarbor(
     dispose() {
       visible = false;
       cancelAnimationFrame(frame);
+      host.removeEventListener("keydown", key);
+      host.removeEventListener("keyup", key);
+      host.removeEventListener("blur", stop);
+      sun.shadow.dispose();
+      motion.dispose();
       controls.dispose();
       observer.disconnect();
       resize.disconnect();
@@ -436,6 +636,7 @@ export default function Harbor(props: Props) {
   const [failed, setFailed] = useState(false);
   const [active, select] = useState(-1);
   const [ready, setReady] = useState(false);
+  const [free, setFree] = useState(false);
   const [attempt, retry] = useState(0);
   useEffect(() => {
     latest.current = props;
@@ -446,11 +647,23 @@ export default function Harbor(props: Props) {
     const fail = () => setFailed(true);
     image.src = asset("/media/vladivostok/relief.png");
     let cancelled = false;
-    image
-      .decode()
-      .then(() => {
+    const loading = new AbortController();
+    const geometry = fetch(asset("/media/vladivostok/blocks.bin"), {
+      signal: loading.signal,
+    }).then(async (response) => {
+      if (!response.ok) throw Error("Missing geometry");
+      return new Int16Array(await response.arrayBuffer());
+    });
+    Promise.all([image.decode(), geometry])
+      .then(([, blocks]) => {
         if (cancelled || !host.current) return;
-        const view = createHarbor(host.current, image, latest.current, fail);
+        const view = createHarbor(
+          host.current,
+          image,
+          blocks,
+          latest.current,
+          fail,
+        );
         api.current = view;
         view.configure(latest.current);
         setReady(true);
@@ -460,12 +673,15 @@ export default function Harbor(props: Props) {
       });
     return () => {
       cancelled = true;
+      loading.abort();
       api.current?.dispose();
       api.current = null;
     };
   }, [attempt]);
 
   function focus(index: number) {
+    setFree(false);
+    api.current?.free(false);
     select(index);
     api.current?.focus(index);
   }
@@ -478,10 +694,16 @@ export default function Harbor(props: Props) {
     >
       <div className="vh-head">
         <h2>Above the harbour</h2>
-        <p>Relief in 3D · Exaggerated heights and illustrative buildings</p>
+        <p>3D terrain · Mapped buildings with stylised heights</p>
       </div>
       <div className="vh-stage">
-        <div className="vh-view" ref={host} hidden={failed}>
+        <div
+          className="vh-view"
+          tabIndex={free ? 0 : -1}
+          aria-label="Harbour flight controls"
+          ref={host}
+          hidden={failed}
+        >
           {landmarks.map((stop, i) => (
             <button
               type="button"
@@ -501,6 +723,7 @@ export default function Harbor(props: Props) {
             <p>3D view unavailable</p>
             <button
               onClick={() => {
+                setFree(false);
                 setFailed(false);
                 setReady(false);
                 select(-1);
@@ -541,6 +764,30 @@ export default function Harbor(props: Props) {
           <p className="vh-error" role="status">
             Loading terrain…
           </p>
+        )}
+        {ready && !failed && (
+          <div className="vh-fly">
+            <button
+              aria-pressed={free}
+              onClick={() => {
+                if (free) {
+                  focus(-1);
+                  return;
+                }
+                select(-1);
+                setFree(true);
+                api.current?.free(true);
+              }}
+            >
+              {free ? "Exit flight" : "Free flight"}
+            </button>
+            {free && (
+              <span>
+                WASD to move · Q / E to descend or climb · Drag to orbit ·
+                Scroll to zoom
+              </span>
+            )}
+          </div>
         )}
         {place && (
           <div className="vh-card" key={place.id}>
@@ -585,7 +832,7 @@ export default function Harbor(props: Props) {
         >
           Mapzen / SRTM
         </a>{" "}
-        · Coast and streets ©{" "}
+        · Coast, streets and buildings ©{" "}
         <a
           href="https://www.openstreetmap.org/copyright"
           target="_blank"
