@@ -148,9 +148,10 @@ type Props = {
   paused: boolean;
   reduce: boolean;
   toggle: () => void;
+  showAlbum: () => void;
   onPlace: (id: string) => void;
 };
-export function PortExperience({ paused, reduce, toggle, onPlace }: Props) {
+export function PortExperience({ paused, reduce, toggle, onPlace, showAlbum }: Props) {
   const [skyline, openSkyline] = useState(false);
   const [film, play] = useState(false);
   const [seasonal, switchMode] = useState(false);
@@ -195,6 +196,10 @@ export function PortExperience({ paused, reduce, toggle, onPlace }: Props) {
             <button onClick={() => visit("port-places")}>
               105 places <Icon name="arrow" size={18} />
             </button>
+            <button className="port-album-link" onClick={() => {
+              showAlbum();
+              visit("port-places");
+            }}>Photo atlas <Icon name="arrow" size={18}/></button>
             <a href="#map/vladivostok?cinema=1">
               <Icon name="world" size={16} />
               43°07′ N &nbsp; 131°53′ E

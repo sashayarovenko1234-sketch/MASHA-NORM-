@@ -287,75 +287,12 @@
   margin-top: 12px;
   animation: atlas-arrival 0.45s ease-out;
 }
-.ce-gallery {
-  margin: 30px 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-auto-rows: clamp(220px, 19vw, 390px);
-  gap: 14px;
-}
-.ce-gallery button {
-  position: relative;
-  overflow: hidden;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  color: white;
-  background: #122834;
-}
-.ce-gallery button:first-child {
-  grid-row: span 2;
-}
-.ce-gallery button:nth-child(2),
-.ce-gallery button:last-child {
-  grid-column: span 2;
-}
-.ce-gallery img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.7s var(--glide);
-}
-.ce-gallery button:hover img {
-  transform: scale(1.05);
-}
-.ce-gallery span {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 60px 20px 20px;
-  font:
-    clamp(21px, 1.9vw, 38px) / 1.08 "PT Serif",
-    Georgia,
-    serif;
-  text-align: left;
-  background: linear-gradient(transparent, #07151be6);
-}
-.ce-gallery small {
-  display: block;
-  font:
-    500 11px Inter,
-    sans-serif;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  margin-bottom: 9px;
-  color: #ffeac4;
-}
 .ce-credits {
   margin-top: 22px;
 }
 @media (max-width: 850px) {
-  .ce-gallery {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .ce-gallery button:first-child {
-    grid-row: span 1;
-  }
   .ce-place-list {
     max-height: 265px;
-  }
-  .ce-gallery button:nth-child(2) {
-    grid-column: auto;
   }
   .ce-tools {
     gap: 9px;
@@ -417,11 +354,6 @@
 .ce-map figcaption a {
   text-decoration: underline;
 }
-@media (min-width: 851px) {
-  .ce-gallery button:last-child {
-    grid-column: 1/-1;
-  }
-}
 .ce-navigation {
   display: flex;
   align-items: center;
@@ -460,4 +392,313 @@
   font:
     500 11px Inter,
     sans-serif;
+}
+.ce-album-header,
+.ce-filmbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.ce-album-header {
+  margin: 26px 0 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.ce-album-header select {
+  color: var(--ink);
+  padding: 0.52rem 0.7rem;
+}
+.ce-gallery {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(22px, 2.4vw, 54px) clamp(16px, 1.65vw, 32px);
+  margin-bottom: 44px;
+}
+.ce-gallery figure {
+  grid-column: span 4;
+  margin: 0;
+}
+.ce-gallery figure:nth-child(5n + 1) {
+  grid-column: span 7;
+}
+.ce-gallery figure:nth-child(5n + 2) {
+  grid-column: span 5;
+}
+.ce-gallery figure:nth-child(5n + 1):last-child {
+  grid-column: span 12;
+}
+.ce-gallery figure:nth-child(5n + 3):last-child {
+  grid-column: span 12;
+}
+.ce-gallery figure:nth-child(5n + 3):nth-last-child(2),
+.ce-gallery figure:nth-child(5n + 4):last-child {
+  grid-column: span 6;
+}
+.ce-gallery figure > a {
+  display: block;
+  position: relative;
+  height: min(24vw, 470px);
+  overflow: hidden;
+  cursor: zoom-in;
+  background: var(--soft);
+}
+.ce-gallery figure:nth-child(5n + 1) > a,
+.ce-gallery figure:nth-child(5n + 2) > a,
+.ce-gallery figure:nth-child(5n + 3):last-child > a {
+  height: min(32vw, 620px);
+}
+.ce-gallery img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.ce-gallery a svg,
+.ce-lightbox button {
+  color: white;
+  border: 1px solid #fff6;
+  background: #07151b88;
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+}
+.ce-gallery a svg {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 11px;
+  width: 42px;
+  height: 42px;
+}
+.ce-gallery button {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 0 2px;
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  font:
+    clamp(21px, 1.75vw, 34px)/1.16 "PT Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.03em;
+}
+.ce-gallery button svg {
+  flex: none;
+}
+.ce-gallery button:hover {
+  color: var(--accent);
+}
+.ce-gallery small,
+.ce-filmbar span,
+.ce-caption span {
+  font:
+    600 0.69rem/1.4 Inter,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.ce-gallery small {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+html:has(.ce-lightbox[open]) {
+  overflow: hidden;
+}
+dialog.ce-lightbox {
+  --edge: clamp(18px, 4.2vw, 110px);
+  padding: 0 var(--edge);
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  background: #071319;
+  color: #fff9eb;
+  border: 0;
+  border-radius: 0;
+}
+.ce-lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(min(40svh, 310px), 1fr) auto;
+}
+.ce-filmbar {
+  padding: 12px 0;
+}
+.ce-filmbar span:first-child {
+  margin-right: auto;
+}
+.ce-filmbar span:last-of-type {
+  font-variant-numeric: tabular-nums;
+}
+.ce-lightbox button:hover {
+  background: #fff9eb;
+  color: #071319;
+}
+.ce-frame {
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  min-width: 0;
+}
+.ce-frame img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ce-frame button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 10px;
+}
+.ce-frame button:last-child {
+  left: auto;
+  right: 10px;
+}
+.ce-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(16px, 3.2vh, 50px) 0;
+  gap: clamp(20px, 4vw, 96px);
+}
+.ce-caption span {
+  color: #edd3a6;
+}
+.ce-caption h3 {
+  font-size: clamp(25px, 2.15vw, 56px);
+  margin: 0.16em 0;
+  line-height: 1.13;
+}
+.ce-caption a {
+  font-size: 0.82rem;
+  color: #c1ced1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.ce-caption p {
+  margin: 4px 0 0;
+  max-width: 48ch;
+  font-size: clamp(0.9rem, 1vw, 1.25rem);
+}
+.ce-caption button {
+  flex: none;
+  border-radius: 99px;
+  width: auto;
+  padding: 0 20px;
+  font-size: 0.9rem;
+}
+@media (min-width: 851px) and (prefers-reduced-motion: no-preference) {
+  .city-explorer:not(.is-still) .ce-gallery img {
+    transition: transform 1s var(--glide);
+  }
+  .ce-gallery a:hover img {
+    transform: scale(1.05);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .city-explorer:not(.is-still) .ce-frame img {
+    animation: atlas-arrival 0.4s ease-out;
+  }
+}
+@media (max-width: 850px) {
+  .ce-gallery {
+    display: flex;
+    flex-direction: column;
+  }
+  .ce-gallery figure:nth-child(n) > a {
+    height: auto;
+    aspect-ratio: 3/2;
+  }
+  .ce-gallery button {
+    padding-top: 10px;
+  }
+  .ce-caption {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+  }
+  .ce-caption div:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+  .ce-caption button {
+    grid-row: 1;
+    grid-column: 2;
+    padding: 0 12px;
+    font-size: 0.81rem;
+  }
+  .ce-frame button {
+    left: 4px;
+  }
+  .ce-frame button:last-child {
+    right: 4px;
+  }
+}
+@media (max-width: 420px) {
+  .ce-caption {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .ce-caption h3 {
+    font-size: 23px;
+  }
+  .ce-caption button {
+    width: 100%;
+  }
+  .ce-album-header {
+    gap: 8px;
+    font-size: 0.79rem;
+  }
+}
+.ce-album-header {flex-wrap:wrap;justify-content:flex-start;gap:12px}
+.ce-album-header span {margin-right:auto}
+.ce-album-header select {min-width:0;max-width:min(100%,320px)}
+.ce-load {display:flex;margin:0 auto 32px;border-radius:32px}
+.ce-photo-open {
+  display:block;
+  position:relative;
+  width:100%;
+  margin:12px 0;
+  padding:0;
+  border:none;
+  background:var(--soft);
+  overflow:hidden;
+  cursor:zoom-in;
+}
+.ce-photo-open img {margin:0;transition:scale .55s}
+.ce-photo-open:hover img {scale:1.04}
+.ce-photo-open span {
+  position:absolute;
+  right:14px;
+  bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 14px;
+  border:1px solid #fff4;
+  border-radius:100px;
+  color:white;
+  background:#061621bd;
+  backdrop-filter:blur(8px);
+  font-size:13px;
+}
+.ce-caption > div {min-width:0;overflow-wrap:anywhere}
+@media(max-width:850px) {
+  .ce-album-header {display:grid;grid-template-columns:1fr 1fr}
+  .ce-album-header span,.ce-album-header select[aria-label="Photographed place"] {grid-column:1/-1}
+  .ce-album-header select {max-width:100%;width:100%}
+  .ce-album-header select[aria-label="Photo season"] {grid-column:2;grid-row:2}
 }

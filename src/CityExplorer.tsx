@@ -1,3 +1,4 @@
+import { PortAlbum, PlacePhotos } from "./PortAlbum";
 import { asset } from "./assets";
 import { PortExperience } from "./PortExperience";
 import { useEffect, useState, lazy, Suspense } from "react";
@@ -21,28 +22,6 @@ type Stop = (typeof places)[number];
 const categoryName = (key: string) =>
   categories.find(([id]) => id === key)?.[1] ?? key;
 const stopNumber = (p: Stop) => String(places.indexOf(p) + 1).padStart(2, "0");
-const photos: Record<string, number | string> = {
-  "railway-station": 1,
-  "vladivostok-funicular": 2,
-  "gum-kunst-albers": 5,
-  "nicholas-arch": 6,
-  "golden-bridge": 7,
-  "millionka-quarter": 8,
-  "golden-horn": 9,
-  lighthouse: "lighthouse",
-  "lazurnaya-bay": "summer",
-};
-const photoURL = (p: Stop) =>
-  asset(
-    (typeof photos[p.id] === "number"
-      ? "/media/vladivostok/"
-      : "/media/voyage/") +
-      photos[p.id] +
-      ".webp",
-  );
-const gallery = Object.keys(photos).map((id) =>
-  places.find((p) => p.id === id)!,
-);
 function DayPicker({ stop, q }: { stop: Stop; q: Query }) {
   const key = "plan/vladivostok";
   const plan = read<{ date: string; days: string[] } | null>(key, null);
@@ -97,15 +76,16 @@ export default function CityExplorer({
   q: Query;
   reduce: boolean;
 }) {
+  const directAlbum = new URLSearchParams(location.hash.split("?")[1]).get("view") === "gallery";
   const [paused, pause] = useState(false);
   const still = reduce || paused;
   useEffect(() => {
-    if (new URLSearchParams(location.hash.split("?")[1]).has("place")) {
+    if (directAlbum || new URLSearchParams(location.hash.split("?")[1]).has("place")) {
       document.querySelector(".ce-content")?.scrollIntoView();
     }
   }, []);
   const [category, filter] = useState("all");
-  const [view, setView] = useState<"list" | "map" | "gallery">("list");
+  const [view, setView] = useState<"list" | "map" | "gallery">(directAlbum ? "gallery" : "list");
   const [selected, select] = useState(
     () =>
       places.find(
@@ -147,6 +127,7 @@ export default function CityExplorer({
         paused={still}
         reduce={reduce}
         toggle={() => pause(!paused)}
+        showAlbum={() => setView("gallery")}
         onPlace={(id) => {
           const place = places.find((p) => p.id === id);
           if (place) openPhoto(place);
@@ -171,17 +152,7 @@ export default function CityExplorer({
           </div>
         </div>
         {view === "gallery" ? (
-          <section className="ce-gallery" aria-label="Photographed places">
-            {gallery.map((p) => (
-              <button key={p.id} onClick={() => openPhoto(p)}>
-                <img src={photoURL(p)} alt="" loading="lazy" />
-                <span>
-                  <small>{categoryName(p.category)}</small>
-                  {p.name}
-                </span>
-              </button>
-            ))}
-          </section>
+          <PortAlbum visit={openPhoto} categoryName={categoryName} />
         ) : (
           <>
             <div className="ce-tools">
@@ -284,14 +255,7 @@ export default function CityExplorer({
                       {stopNumber(active)} / {places.length}
                     </span>
                   </div>
-                  {photos[active.id] && (
-                    <img
-                      className="ce-photo"
-                      key={active.id}
-                      src={photoURL(active)}
-                      alt={active.name}
-                    />
-                  )}
+                  <PlacePhotos key={active.id} stop={active} />
                   <h3>{active.name}</h3>
                   <div className="ce-meta">
                     {active.area} · {active.setting}

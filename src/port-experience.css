@@ -418,13 +418,13 @@
 }
 .city-explorer.is-still .port-beacons:after { display:none }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .city-explorer:not(.is-still) .ce-gallery button {
+  .city-explorer:not(.is-still) .ce-gallery figure > a {
     transition: transform .45s;
   }
-  .city-explorer:not(.is-still) .ce-gallery button:hover {
+  .city-explorer:not(.is-still) .ce-gallery figure > a:hover {
     transform: perspective(900px) rotateX(2deg) translateY(-4px);
   }
-  .city-explorer:not(.is-still) .ce-gallery button:after {
+  .city-explorer:not(.is-still) .ce-gallery figure > a:after {
     content:"";
     position:absolute;
     inset:0;
@@ -432,8 +432,18 @@
     transform:translateX(-100%);
     pointer-events:none;
   }
-  .city-explorer:not(.is-still) .ce-gallery button:hover:after {
+  .city-explorer:not(.is-still) .ce-gallery figure > a:hover:after {
     transform:translateX(100%);
     transition:transform 1s;
   }
+}
+
+.port-index .port-album-link {margin-left:2em}
+@media(max-width:800px) {
+  .port-index {flex-wrap:wrap;justify-content:flex-start;row-gap:12px}
+  .port-index a {flex-basis:100%}
+}
+@media(max-width:360px) {
+  .port-index button {font-size:15px}
+  .port-index .port-album-link {margin-left:1em}
 }

@@ -70,6 +70,15 @@ for label, author, licence, filename in voyage:
         f'<td>{license_link(licence)}</td></tr>'
     )
 
+data = public.parent / "src/data"
+stops = {place["id"]: place["name"] for place in json.loads((data / "vladivostok-places.json").read_text())}
+for photo in json.loads((data / "port-photos.json").read_text()):
+    rows.append(
+        f'<tr><td>Vladivostok · {escape(stops[photo["id"]])}</td>'
+        f'<td>{link(photo["url"], photo["author"])}</td>'
+        f'<td>{license_link(photo["license"])}</td></tr>'
+    )
+
 page = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Photography and sources — ATLAS TRAVEL</title>
@@ -133,6 +142,7 @@ Confirm the rules for your dates with the destination’s consulate.</li>
 <li><a href="https://commons.wikimedia.org/wiki/File:Center_of_Vladivostok_and_Zolotoy_Rog.jpg">Golden Horn Bay</a> · Vladimir Kobzar</li>
 </ul>
 <h2>Gallery credits</h2>
+<p>Photo atlas · Wikimedia Commons. WebP conversions and resized photographs retain each original licence. Season labels use available capture dates or explicit source descriptions.</p>
 <table><thead><tr><th scope="col">Destination and photo</th><th scope="col">Creator and original file</th><th scope="col">Licence</th></tr></thead><tbody>
 """
 (public / "credits.html").write_text(page + "\n".join(rows) + "\n</tbody></table></main></body></html>\n")
