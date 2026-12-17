@@ -1,5 +1,6 @@
 """Проверка поведения адаптера без обращения к партнёрскому сервису."""
 import json
+from contextlib import closing
 from datetime import date,timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -18,7 +19,7 @@ with TemporaryDirectory() as directory:
             assert api.call_count==2
             assert airfares.lookup(db,params)['offers']==[]
             assert api.call_count==2
-        with airfares.sqlite3.connect(db) as conn:conn.execute("UPDATE fare_cache SET fetched='2000-01-01T00:00:00+00:00'")
+        with closing(airfares.sqlite3.connect(db)) as conn, conn:conn.execute("UPDATE fare_cache SET fetched='2000-01-01T00:00:00+00:00'")
         with patch.object(airfares,'fetch_leg',side_effect=URLError('offline')):
             assert airfares.lookup(db,params)['status']=='stale'
         assert airfares.lookup(db,{**params,'date':['invalid']})['status']=='parameters'

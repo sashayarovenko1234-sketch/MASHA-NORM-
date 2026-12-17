@@ -14,7 +14,7 @@ parser.add_argument('--screens',action='store_true')
 args=parser.parse_args()
 out=root/'qa'
 out.mkdir(exist_ok=True)
-data=json.loads((root/'public/data/destinations-en.json').read_text())
+data=json.loads((root/'public/data/destinations-en.json').read_text(encoding='utf-8'))
 errors=[]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox'])
@@ -127,7 +127,7 @@ with sync_playwright() as pw:
     page.evaluate('window.scrollTo(0,0)')
     capture('country-russia')
     visit('city/vladivostok')
-    stops=json.loads((root/'src/data/vladivostok-places.json').read_text())
+    stops=json.loads((root/'src/data/vladivostok-places.json').read_text(encoding='utf-8'))
     expect(page.locator('.ce-place-list button')).to_have_count(len(stops))
     for category in ['Sightseeing','Beaches','Nature','Food','Culture','Photo spots','Nightlife','Shopping']:
         page.locator('.ce-filters').get_by_role('button', name=category, exact=True).click()

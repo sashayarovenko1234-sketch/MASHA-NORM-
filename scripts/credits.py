@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 public = Path(__file__).resolve().parents[1] / "public"
-places = json.loads((public / "data/destinations.json").read_text())
+places = json.loads((public / "data/destinations.json").read_text(encoding='utf-8'))
 
 
 def link(url, label):
@@ -71,8 +71,8 @@ for label, author, licence, filename in voyage:
     )
 
 data = public.parent / "src/data"
-stops = {place["id"]: place["name"] for place in json.loads((data / "vladivostok-places.json").read_text())}
-for photo in json.loads((data / "port-photos.json").read_text()):
+stops = {place["id"]: place["name"] for place in json.loads((data / "vladivostok-places.json").read_text(encoding='utf-8'))}
+for photo in json.loads((data / "port-photos.json").read_text(encoding='utf-8')):
     rows.append(
         f'<tr><td>Vladivostok · {escape(stops[photo["id"]])}</td>'
         f'<td>{link(photo["url"], photo["author"])}</td>'
@@ -145,4 +145,4 @@ Confirm the rules for your dates with the destination’s consulate.</li>
 <p>Photo atlas · Wikimedia Commons. WebP conversions and resized photographs retain each original licence. Season labels use available capture dates or explicit source descriptions.</p>
 <table><thead><tr><th scope="col">Destination and photo</th><th scope="col">Creator and original file</th><th scope="col">Licence</th></tr></thead><tbody>
 """
-(public / "credits.html").write_text(page + "\n".join(rows) + "\n</tbody></table></main></body></html>\n")
+(public / "credits.html").write_text(page + "\n".join(rows) + "\n</tbody></table></main></body></html>\n", encoding='utf-8')

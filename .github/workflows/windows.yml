@@ -1,0 +1,36 @@
+name: Windows desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check airport data under the Windows code page
+        run: python -X utf8=0 scripts/check-airfares.py
+        env:
+          PYTHONIOENCODING: utf-8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - name: Make the portable Windows package
+        run: |
+          Invoke-WebRequest "https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip" -OutFile "$env:RUNNER_TEMP\python.zip"
+          python scripts/package-local.py "$env:RUNNER_TEMP\ATLAS.zip" --windows-x64 "$env:RUNNER_TEMP\python.zip"
+      - run: python -m pip install playwright
+      - name: Test Start ATLAS.cmd and Microsoft Edge
+        run: python -X utf8 scripts/check-windows.py "$env:RUNNER_TEMP\ATLAS.zip"
+        env:
+          PYTHONIOENCODING: utf-8

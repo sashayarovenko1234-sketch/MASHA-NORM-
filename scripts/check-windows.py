@@ -1,0 +1,82 @@
+"""Run the actual desktop launcher in an extracted Windows distribution."""
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import time
+from urllib.parse import urlencode
+from urllib.request import urlopen
+from zipfile import ZipFile
+
+from playwright.sync_api import sync_playwright, expect
+
+folder = Path(os.environ["RUNNER_TEMP"]) / "Тест ATLAS & Travel"
+with ZipFile(sys.argv[1]) as archive:
+    archive.extractall(folder)
+root = next(folder.glob("*/Start ATLAS.cmd")).parent
+command = ["cmd.exe", "/d", "/c", "call", "Start ATLAS.cmd"]
+log = folder / "launcher.log"
+
+
+def check_site(url, width, height, motion):
+    for path, mime in [("media/port-film.mp4", "video/mp4"),
+                       ("media/vladivostok/relief.png", "image/png"),
+                       ("media/vladivostok/blocks.bin", "application/octet-stream")]:
+        with urlopen(url + path, timeout=10) as response:
+            assert response.headers.get_content_type() == mime
+    query = urlencode(dict(origin="Казань", id="japan", date="2099-01-15", nights=7))
+    with urlopen(url + "api/airfares?" + query, timeout=10) as response:
+        assert json.load(response)["status"] == "unconfigured"
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="msedge", args=["--enable-unsafe-swiftshader"])
+        print("Microsoft Edge", browser.version, flush=True)
+        page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+        page.goto(url)
+        page.locator(".curated .card").first.wait_for()
+        page.goto(url + "#city/vladivostok")
+        page.locator(".sky-entry").click()
+        page.wait_for_function("document.querySelector('.sky-window img')?.naturalWidth === 6303")
+        page.keyboard.press("Escape")
+        page.get_by_text("Explore in 3D").click()
+        page.wait_for_function("document.querySelector('.vh-pin')?.style.left", timeout=60000)
+        page.locator(".vh-switch button").nth(1).click()
+        page.locator(".vh-card button").click()
+        expect(page.locator(".ce-details h3")).to_have_text("Golden Bridge")
+        page.locator(".ce-photo-open").click()
+        page.locator(".ce-frame img").evaluate("img => img.decode()")
+        page.keyboard.press("Escape")
+        page.get_by_role("button", name="Map", exact=True).click()
+        page.locator(".ce-marker").first.wait_for()
+        browser.close()
+        assert not errors, errors
+
+
+with socket.socket() as busy, log.open("wb") as stream:
+    busy.bind(("127.0.0.1", 3000))
+    busy.listen()
+    process = subprocess.Popen(command, cwd=root, stdout=stream, stderr=subprocess.STDOUT,
+                               stdin=subprocess.DEVNULL)
+    try:
+        for _ in range(60):
+            if "http://127.0.0.1:" in log.read_text(encoding="utf-8", errors="replace"):
+                break
+            if process.poll() is not None:
+                raise RuntimeError("Launcher exited early")
+            time.sleep(0.5)
+        url = "http://127.0.0.1:3001/"
+        assert url in log.read_text(encoding="utf-8", errors="replace")
+        check_site(url, 1366, 768, "reduce")
+        check_site(url, 1920, 1080, "no-preference")
+        repeat = subprocess.run(command, cwd=root, capture_output=True, timeout=15, check=True)
+        assert url.encode() in repeat.stdout
+        print("Passed Windows launcher, occupied port, restart, Cyrillic data, Edge, 3D and map")
+    finally:
+        if process.poll() is None:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], check=False)
+        print(log.read_text(encoding="utf-8", errors="replace")[-2000:])
