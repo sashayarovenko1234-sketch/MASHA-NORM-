@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright, expect
 folder = Path(os.environ["RUNNER_TEMP"]) / "Тест ATLAS & Travel"
 with ZipFile(sys.argv[1]) as archive:
     archive.extractall(folder)
-root = folder / "atlas-travel"
+root = next(folder.glob("*/Start ATLAS.cmd")).parent
 command = ["cmd.exe", "/d", "/c", "call", "Start ATLAS.cmd"]
 log = folder / "launcher.log"
 
@@ -33,7 +33,7 @@ def check_site(url):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="msedge", args=["--enable-unsafe-swiftshader"])
         print("Microsoft Edge", browser.version, flush=True)
-        page = browser.new_page(viewport={"width": 1366, "height": 768}, reduced_motion="reduce")
+        page = browser.new_page(viewport={"width": 1920, "height": 1080})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
