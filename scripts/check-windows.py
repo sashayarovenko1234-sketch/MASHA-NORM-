@@ -39,7 +39,7 @@ def check_site(url, width, height, motion):
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
         page.goto(url)
         page.locator(".curated .card").first.wait_for()
-        page.goto(url + "#city/vladivostok")
+        page.locator('a[href="#city/vladivostok"]').first.click()
         page.get_by_text("Experience Vladivostok").click()
         slider = page.get_by_label("Tour position")
         slider.wait_for()

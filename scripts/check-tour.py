@@ -11,14 +11,23 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     url = sys.argv[1] + "#city/vladivostok?view=tour"
+    # Record every chapter at presentation time, even while the GPU is busy.
+    page.add_init_script("""
+        window.chapters = [];
+        new MutationObserver(() => {
+            const title = document.querySelector('.voyage h2')?.textContent;
+            if (title && title !== window.chapters.at(-1)) window.chapters.push(title);
+        }).observe(document, {subtree:true, childList:true, characterData:true});
+    """)
     page.goto(url)
     slider = page.get_by_label("Tour position")
     slider.wait_for()
     page.get_by_label("Harbour sound").click()
-    for title in ["First light", "In the wake", "Under the span", "Across the strait",
-                  "Last light", "City of lights"]:
-        expect(page.locator(".voyage h2")).to_have_text(title, timeout=22000)
-        print(title, slider.input_value(), flush=True)
+    page.get_by_label("Replay tour").wait_for(timeout=95000)
+    chapters = page.evaluate("window.chapters")
+    print(chapters, flush=True)
+    assert chapters == ["First light", "In the wake", "Under the span", "Across the strait",
+                        "Last light", "City of lights"]
     page.get_by_label("Replay tour").click()
     page.get_by_label("Pause tour").click()
     assert float(slider.input_value()) < 10
