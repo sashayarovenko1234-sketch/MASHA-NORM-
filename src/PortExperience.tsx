@@ -157,13 +157,19 @@ export function PortExperience({ paused, reduce, toggle, onPlace, showAlbum }: P
   const [tour, showTour] = useState(() => new URLSearchParams(location.hash.split("?")[1]).get("view") === "tour");
   const [film, play] = useState(false);
   const [seasonal, switchMode] = useState(false);
-  const [time, setTime] = useState(3);
-  const [season, setSeason] = useState(2);
+  const directHarbour = location.hash.endsWith("?view=harbour");
+  const [time, setTime] = useState(directHarbour ? 1 : 3);
+  const [season, setSeason] = useState(directHarbour ? 1 : 2);
   function visit(id: string) {
     const target = document.getElementById(id);
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ behavior: paused ? "instant" : "smooth" });
   }
+  useEffect(() => {
+    if (directHarbour) {
+      document.getElementById("port-harbor")?.scrollIntoView({behavior:"instant"});
+    }
+  }, []);
   return (
     <>
       {tour && <Suspense fallback={<div role="status" className="tour-loading">Opening tour…</div>}>

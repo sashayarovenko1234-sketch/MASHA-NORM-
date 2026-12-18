@@ -1,3 +1,8 @@
+import { buildBridge } from "./Bridges";
+import { buildShipyard } from "./Shipyard";
+import { buildLandmark } from "./Landmarks";
+import { buildNature } from "./Nature";
+import { citySurfaces } from "./CitySurfaces";
 import { createHarborMotion } from "./HarborMotion";
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
@@ -18,6 +23,7 @@ const landmarks = [
   "lighthouse",
   "russky-bridge",
   "oceanarium",
+  "mariinsky-stage",
 ].map((id) => places.find((place) => place.id === id)!);
 
 // Web Mercator z12, tiles 3547–3550 / 1502–1505. World units in km.
@@ -30,6 +36,17 @@ function point({ lat, lon }: (typeof landmarks)[number]) {
 }
 
 function terrain(image: HTMLImageElement, scene: T.Scene, blocks: Int16Array) {
+  const surfaces = citySurfaces();
+  const clearings = [point(landmarks[3]), point(landmarks[4])];
+  function excluded(x: number, z: number) {
+    return (
+      clearings.some(
+        (v, i) =>
+          (x - v.x) ** 2 + (z - v.z) ** 2 < (i === 0 ? 0.28 : 0.13) ** 2,
+      ) ||
+      (x > -4.42 && x < -4.1 && z > -3.2 && z < -2.5)
+    );
+  }
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1024;
   const ctx = canvas.getContext("2d")!;
@@ -40,11 +57,11 @@ function terrain(image: HTMLImageElement, scene: T.Scene, blocks: Int16Array) {
   ground.rotateX(-Math.PI / 2);
   const position = ground.attributes.position;
   const colors = new T.BufferAttribute(new Float32Array(position.count * 3), 3);
-  const tints = ["#619b88", "#4b8c81", "#bf8b56", "#d9e2e8"].map(
+  const tints = ["#619b88", "#54754b", "#a47339", "#d9e2e8"].map(
     (c) => new T.Color(c),
   );
-  const stone = new T.Color("#9eaaa2");
-  const road = new T.Color("#e5c792");
+  const stone = new T.Color("#898881");
+  const road = new T.Color("#626971");
   const color = new T.Color();
   const indices: number[] = [];
   for (let i = 0; i < position.count; i++) {
@@ -65,12 +82,26 @@ function terrain(image: HTMLImageElement, scene: T.Scene, blocks: Int16Array) {
         : -0.065,
     );
   }
+  // Level the two building plots before placing foundations and landscaping.
+  clearings.forEach((v, i) => {
+    const y = i === 0 ? 0.054 : 0.137;
+    const r = i === 0 ? 0.26 : 0.13;
+    for (let k = 0; k < position.count; k++) {
+      const d = Math.hypot(position.getX(k) - v.x, position.getZ(k) - v.z);
+      if (d < r + 0.125)
+        position.setY(
+          k,
+          T.MathUtils.lerp(
+            y,
+            position.getY(k),
+            T.MathUtils.smoothstep(d, r, r + 0.125),
+          ),
+        );
+    }
+  });
   ground.computeVertexNormals();
   ground.setAttribute("color", colors);
-  const land = new T.Mesh(
-    ground,
-    new T.MeshLambertMaterial({ vertexColors: true }),
-  );
+  const land = new T.Mesh(ground, surfaces.ground);
   land.receiveShadow = true;
   scene.add(land);
   // Match the exact diagonal and vertex heights of PlaneGeometry's two triangles per cell.
@@ -120,6 +151,10 @@ function terrain(image: HTMLImageElement, scene: T.Scene, blocks: Int16Array) {
     }
     const height = blocks[cursor++],
       first = vertices.length / 3;
+    if (excluded(blocks[cursor] * units, blocks[cursor + 1] * units)) {
+      cursor += 2 * count + 3 * (count - 2);
+      continue;
+    }
     const tint = palette[cursor % palette.length];
     let peak = 0,
       base = Infinity;
@@ -160,51 +195,14 @@ function terrain(image: HTMLImageElement, scene: T.Scene, blocks: Int16Array) {
   buildings.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
   buildings.setAttribute("color", new T.Float32BufferAttribute(facades, 3));
   buildings.setIndex(faces);
-  const city = new T.Mesh(
-    buildings,
-    new T.MeshStandardMaterial({
-      vertexColors: true,
-      flatShading: true,
-      side: T.DoubleSide,
-    }),
-  );
+  const city = new T.Mesh(buildings, surfaces.walls);
   city.castShadow = city.receiveShadow = true;
   scene.add(city);
   const roadLines = new T.BufferGeometry();
   roadLines.setAttribute("position", new T.Float32BufferAttribute(streets, 3));
   const lane = new T.LineBasicMaterial({ transparent: true, opacity: 0.65 });
   scene.add(new T.LineSegments(roadLines, lane));
-  const trees = new T.InstancedMesh(
-    new T.ConeGeometry(0.019, 0.065, 5),
-    new T.MeshLambertMaterial(),
-    9500,
-  );
-  const tree = new T.Object3D();
-  let seed = 43;
-  function random() {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  }
-  let count = 0;
-  for (let i = 0; i < 100000 && count < trees.count; i++) {
-    const u = random() * 560 + 190,
-      v = random() * 700 + 100;
-    const index = (Math.floor(v) * 1024 + Math.floor(u)) * 4;
-    if (data[index + 1] < 190 || data[index + 2] > 5) continue;
-    const x = (u / 1024 - 0.5) * width,
-      z = (v / 1024 - 0.5) * width,
-      y = elevation(x, z);
-    if (y < 0.03) continue;
-    tree.position.set(x, y + 0.012, z);
-    tree.scale.setScalar(0.6 + random() * 0.7);
-    tree.updateMatrix();
-    trees.setMatrixAt(count, tree.matrix);
-    trees.setColorAt(count, color.setScalar(0.45 + random() * 0.5));
-    count++;
-  }
-  trees.count = count;
-  trees.castShadow = trees.receiveShadow = true;
-  scene.add(trees);
+  const nature = buildNature(scene, data, elevation, excluded, clearings);
   const cityLights = new T.BufferGeometry();
   cityLights.setAttribute(
     "position",
@@ -216,25 +214,37 @@ function terrain(image: HTMLImageElement, scene: T.Scene, blocks: Int16Array) {
   );
   scene.add(lights);
   let lastSeason = -1;
-  return (season: number, time: number) => {
-    lights.visible = time === 3;
-    lane.color.set(time === 3 ? 0xf0ac54 : 0xdfd7bd);
-    lane.opacity = time === 3 ? 0.62 : 0.35;
-    trees.material.color.set(tints[season]);
-    if (lastSeason === season) return;
-    lastSeason = season;
-    indices.forEach((offset, i) => {
-      const green = data[offset + 1] > 130 || data[offset] > 120;
-      color
-        .copy(green ? tints[season] : stone)
-        .lerp(road, data[offset + 2] / 250);
-      colors.setXYZ(i, color.r, color.g, color.b);
-    });
-    colors.needsUpdate = true;
+  return {
+    elevation,
+    dispose: surfaces.dispose,
+    paint(season: number, time: number) {
+      surfaces.update(season, time);
+      lights.visible = time === 3;
+      lane.color.set(time === 3 ? 0xf0ac54 : 0xdfd7bd);
+      lane.opacity = time === 3 ? 0.62 : 0.35;
+
+      if (lastSeason === season) return;
+      lastSeason = season;
+      nature(season);
+      indices.forEach((offset, i) => {
+        const green = data[offset + 1] > 130 || data[offset] > 120;
+        color
+          .copy(stone)
+          .lerp(tints[season], green || season === 3 ? 1 : 0.24)
+          .lerp(road, data[offset + 2] / 350);
+        colors.setXYZ(i, color.r, color.g, color.b);
+      });
+      colors.needsUpdate = true;
+    },
   };
 }
 
-function addLandmarks(scene: T.Scene) {
+function addLandmarks(
+  scene: T.Scene,
+  elevation: (x: number, z: number) => number,
+) {
+  const lighting: ((time: number) => void)[] = [];
+  const centers: T.Vector3[] = [];
   const ivory = new T.MeshStandardMaterial({
     color: 0xfff0d6,
     emissive: 0x49311a,
@@ -261,6 +271,16 @@ function addLandmarks(scene: T.Scene) {
     const group = new T.Group();
     group.position.copy(point(place));
     scene.add(group);
+    if (i >= 3)
+      group.position.y = Math.max(
+        0.005,
+        elevation(group.position.x, group.position.z),
+      );
+    centers.push(
+      group.position
+        .clone()
+        .add(new T.Vector3(0, [0.22, 0.25, 0.29, 0.065, 0.052][i], 0)),
+    );
     if (i === 1) {
       // Gallery, lantern and weather cap read in silhouette during the sunset pass.
       const iron = new T.MeshStandardMaterial({ color: 0x233440 });
@@ -281,6 +301,32 @@ function addLandmarks(scene: T.Scene) {
       }
       ring(0.18, 0.061, 0.092, 0.46, ivory);
       ring(0.035, 0.1, 0.13, 0.09, iron);
+      // The narrow Tokarevsky spit is smaller than the terrain grid.
+      const spit = new T.InstancedMesh(
+        new T.DodecahedronGeometry(1, 0),
+        new T.MeshStandardMaterial({ roughness: 1 }),
+        320,
+      );
+      const rock = new T.Object3D();
+      for (let j = 0; j < 320; j++) {
+        const a = j * 2.39996,
+          t = (j % 100) / 100;
+        const x =
+          j < 100
+            ? 0.128 * Math.cos(a)
+            : -0.15 * t - 0.075 * Math.sin(t * Math.PI) + 0.027 * Math.sin(a);
+        const z = j < 100 ? 0.128 * Math.sin(a) : -0.84 * t;
+        rock.position.set(x, 0.004, z);
+        rock.rotation.set(a, 0.8 * a, 0.6 * a);
+        rock.scale.set(0.021 + 0.012 * Math.sin(7 * a), 0.016, 0.031);
+        rock.updateMatrix();
+        spit.setMatrixAt(j, rock.matrix);
+        spit.setColorAt(
+          j,
+          new T.Color(0x796f63).multiplyScalar(0.8 + 0.4 * Math.sin(a)),
+        );
+      }
+      group.add(spit);
       ring(0.396, 0.094, 0.062, 0.032, ivory);
       ring(0.417, 0.099, 0.099, 0.012, iron);
       ring(0.467, 0.052, 0.052, 0.09, amber);
@@ -316,60 +362,17 @@ function addLandmarks(scene: T.Scene) {
         const radius = 0.092 - ((y + 0.05) * 0.031) / 0.46;
         beam(group, radius - 0.003, y, 0, 0.012, 0.029, 0.016).material = iron;
       }
-    } else if (i === 3) {
-      const dome = new T.Mesh(new T.SphereGeometry(0.34, 24, 12), ivory);
-      dome.scale.set(1.6, 0.8, 1);
-      dome.position.y = 0.12;
-      group.add(dome);
+    } else if (i >= 3) {
+      lighting.push(buildLandmark(group, place.id));
     } else {
-      const span = i === 0 ? 0.8 : 1.53;
-      group.rotation.y = i === 0 ? Math.PI / 2 : 0.73;
-      const cables: number[] = [];
-      const deck = i === 0 ? 0.155 : 0.175;
-      const top = i === 0 ? 0.47 : 0.68;
-      const road = beam(group, 0, deck - 0.012, 0, span * 1.72, 0.019, 0.076);
-      road.material = new T.MeshStandardMaterial({ color: 0x5b6870 });
-      for (const side of [-1, 1]) {
-        beam(group, 0, deck, side * 0.039, span * 1.72, 0.005, 0.004, true);
-        const x = (side * span) / 2;
-        beam(group, x, 0.025, 0, 0.06, 0.085, 0.126);
-        beam(group, x, deck - 0.024, 0, 0.025, 0.02, 0.133);
-        for (const edge of [-1, 1]) {
-          const foot = i === 0 ? 0.027 : 0.076;
-          const cap = i === 0 ? 0.082 : 0.011;
-          const leg = beam(
-            group,
-            x,
-            top / 2,
-            (edge * (foot + cap)) / 2,
-            0.022,
-            top,
-            0.019,
-          );
-          leg.rotation.x = Math.atan2(edge * (cap - foot), top);
-          beam(group, x, top, edge * cap, 0.016, 0.009, 0.017, true);
-          for (let j = -13; j <= 13; j++) {
-            const h = top - 0.025 - Math.abs(j) * 0.009;
-            const z = edge * T.MathUtils.lerp(foot, cap, h / top);
-            const reach = side * j > 0 ? 0.025 : 0.035;
-            cables.push(x, h, z, x + j * span * reach, deck, edge * 0.038);
-          }
-        }
-      }
-      const lines = new T.BufferGeometry();
-      lines.setAttribute("position", new T.Float32BufferAttribute(cables, 3));
-      group.add(
-        new T.LineSegments(
-          lines,
-          new T.LineBasicMaterial({
-            color: 0xfff1d8,
-            transparent: true,
-            opacity: 0.73,
-          }),
-        ),
-      );
+      lighting.push(buildBridge(group, i === 0));
     }
   });
+  centers.push(buildShipyard(scene));
+  return {
+    centers,
+    illuminate: (time: number) => lighting.forEach((fn) => fn(time)),
+  };
 }
 
 const skies = ["#e6bca9", "#a3cfe0", "#d9a080", "#172d4c"];
@@ -448,8 +451,8 @@ export function createHarbor(
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias = -0.00015;
   sun.shadow.normalBias = 0.004;
-  const paint = terrain(image, scene, blocks);
-  addLandmarks(scene);
+  const { paint, elevation, dispose } = terrain(image, scene, blocks);
+  const { centers, illuminate } = addLandmarks(scene, elevation);
   const motion = createHarborMotion(scene, {
     sky,
     fog,
@@ -460,9 +463,10 @@ export function createHarbor(
   const buttons = Array.from(
     host.querySelectorAll<HTMLButtonElement>(".vh-pin"),
   );
-  const anchors = landmarks.map((place, i) =>
-    point(place).setY(i % 2 ? 0.54 : 0.65),
+  const anchors = centers.map((v, i) =>
+    v.clone().setY(v.y + [0.3, 0.34, 0.44, 0.12, 0.08, 0.14][i]),
   );
+  let selected = -1;
   const shoot = director?.(scene, camera, anchors, sky);
   if (shoot) controls.enabled = false;
   let visible = false;
@@ -557,7 +561,9 @@ export function createHarbor(
       const t = T.MathUtils.smoothstep(now - flight.start, 0, 1000);
       controls.target.lerpVectors(flight.center, flight.destination, t);
       camera.position.lerpVectors(flight.from, flight.to, t);
-      camera.position.y += Math.sin(t * Math.PI) * 1.5;
+      camera.position.y +=
+        Math.sin(t * Math.PI) *
+        Math.min(1.5, flight.center.distanceTo(flight.destination) * 0.4);
       if (t >= 1) flight = undefined;
       controls.update();
     }
@@ -572,7 +578,12 @@ export function createHarbor(
     buttons.forEach((button, i) => {
       const p = anchors[i].clone().project(camera);
       button.hidden =
-        Math.abs(p.x) > 0.94 || Math.abs(p.y) > 0.9 || Math.abs(p.z) > 1;
+        selected >= 0 ||
+        free ||
+        (i === 4 && controls.getDistance() > 6) ||
+        Math.abs(p.x) > 0.94 ||
+        Math.abs(p.y) > 0.9 ||
+        Math.abs(p.z) > 1;
       button.style.setProperty(
         "--label-shift",
         p.x > 0.76 ? "-85%" : p.x < -0.76 ? "-15%" : "-50%",
@@ -646,8 +657,9 @@ export function createHarbor(
       controls.enablePan = enabled;
       controls.screenSpacePanning = false;
       controls.enableZoom = enabled;
-      controls.minDistance = enabled ? 0.85 : 2;
+      controls.minDistance = 0.32;
       if (enabled) {
+        selected = -1;
         flight = undefined;
         host.focus({ preventScroll: true });
       } else stop();
@@ -663,17 +675,24 @@ export function createHarbor(
       sun.position.set(next.time < 2 ? 16 : -16, next.time === 1 ? 22 : 8, -8);
       sun.color.set([0xffceb3, 0xfff8df, 0xffb467, 0xacc4ff][next.time]);
       paint(next.season, next.time);
+      illuminate(next.time);
       schedule();
     },
     focus(i: number) {
-      const center = i < 0 ? initial : point(landmarks[i]).setY(0.3);
-      fly(
-        center,
-        offset
-          .clone()
-          .multiplyScalar(i < 0 ? 14 : 4)
-          .add(center),
-      );
+      selected = i;
+      const center = i < 0 ? initial : centers[i];
+      const views = [
+        [-1.72, 0.47, 0.54],
+        [1.56, 0.47, 0.86],
+        [1.62, 0.92, 1.77],
+        [-0.48, 0.24, -0.6],
+        [-0.21, 0.13, -0.32],
+        [0.55, 0.24, 0.52],
+      ];
+      const delta =
+        i < 0 ? offset.clone().multiplyScalar(14) : new T.Vector3(...views[i]);
+      if (camera.aspect < 1) delta.multiplyScalar(i < 0 ? 1.2 : 1.58);
+      fly(center, delta.add(center));
     },
     move(scale: number, angle: number) {
       const center = controls.target.clone();
@@ -692,6 +711,7 @@ export function createHarbor(
       host.removeEventListener("blur", stop);
       sun.shadow.dispose();
       motion.dispose();
+      dispose();
       controls.dispose();
       observer.disconnect();
       resize.disconnect();
@@ -755,6 +775,14 @@ export default function Harbor(props: Props) {
     };
   }, [attempt]);
 
+  useEffect(() => {
+    if (ready && location.hash.endsWith("?view=harbour")) {
+      host.current
+        ?.closest(".vh-stage")
+        ?.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  }, [ready]);
+
   function focus(index: number) {
     setFree(false);
     api.current?.free(false);
@@ -762,6 +790,14 @@ export default function Harbor(props: Props) {
     api.current?.focus(index);
   }
   const place = landmarks[active];
+  const stops = [
+    "Golden Bridge",
+    "Tokarevsky Lighthouse",
+    "Russky Bridge",
+    "Oceanarium",
+    "Mariinsky Theatre",
+    "Commercial port",
+  ];
   return (
     <section
       className="vh-harbor"
@@ -770,7 +806,7 @@ export default function Harbor(props: Props) {
     >
       <div className="vh-head">
         <h2>Above the harbour</h2>
-        <p>3D terrain · Mapped buildings with stylised heights</p>
+        <p>Mapped terrain · Reconstructed landmarks and port</p>
       </div>
       <div className="vh-stage">
         <div
@@ -780,17 +816,17 @@ export default function Harbor(props: Props) {
           ref={host}
           hidden={failed}
         >
-          {landmarks.map((stop, i) => (
+          {stops.map((stop, i) => (
             <button
               type="button"
               className="vh-pin"
               hidden={!ready}
-              key={stop.id}
-              aria-label={stop.name}
+              key={stop}
+              aria-label={stop}
               aria-pressed={i === active}
               onClick={() => focus(i)}
             >
-              <span>{stop.name}</span>
+              <span>{stop}</span>
             </button>
           ))}
         </div>
@@ -865,6 +901,16 @@ export default function Harbor(props: Props) {
             )}
           </div>
         )}
+        {active === 5 && (
+          <div className="vh-card">
+            <strong>Commercial port</strong>
+            <p>
+              On the western shore of Golden Horn Bay, ship-to-shore cranes
+              transfer containers between the quay and the rail yards.
+            </p>
+            <button onClick={() => focus(-1)}>Harbour overview</button>
+          </div>
+        )}
         {place && (
           <div className="vh-card" key={place.id}>
             {["golden-bridge", "lighthouse"].includes(place.id) && (
@@ -888,13 +934,13 @@ export default function Harbor(props: Props) {
           <button onClick={() => focus(-1)} aria-pressed={active === -1}>
             Harbour overview
           </button>
-          {landmarks.map((stop, i) => (
+          {stops.map((stop, i) => (
             <button
-              key={stop.id}
+              key={stop}
               onClick={() => focus(i)}
               aria-pressed={i === active}
             >
-              {stop.name}
+              {stop}
             </button>
           ))}
         </div>

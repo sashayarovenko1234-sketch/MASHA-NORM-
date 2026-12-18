@@ -234,3 +234,41 @@
     font-size: 0.77rem;
   }
 }
+
+.vh-stage .vh-pin[hidden] {
+  display: none;
+}
+.vh-switch {
+  scrollbar-width: thin;
+  scrollbar-color: #fff8 transparent;
+}
+.vh-switch button {
+  flex: none;
+}
+.vh-stage .vh-card {
+  background: linear-gradient(145deg, #102b3af7, #061728de);
+  backdrop-filter: blur(16px);
+  border: 1px solid #fff2;
+}
+.vh-card p {
+  color: #dae1e3;
+}
+.vh-stage .vh-card button {
+  background: #fff3d8;
+  color: #112336;
+  border: none;
+}
+@media (min-width: 761px) {
+  .vh-stage .vh-card {
+    width: clamp(210px, 21%, 310px);
+    padding: 16px;
+  }
+  .vh-card strong {
+    font-family: "PT Serif", Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(18px, 1.5vw, 26px);
+  }
+  .vh-card p {
+    font-size: clamp(12px, 0.93vw, 16px);
+  }
+}

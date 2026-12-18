@@ -186,18 +186,19 @@ float bridge(vec2 origin, vec3 ray,vec2 center,vec2 axis,float elevation,float s
 void main(){
   vec2 p=world.xz;
   vec3 eye=normalize(cameraPosition-world);
-  vec2 wind=p+.09*sin(p.yx*2.7+clock*.12)+.025*sin(p*6.-clock*.3);
+  vec2 wind=p+.17*sin(p.yx*0.84+clock*.065)+.09*sin(p.yx*2.7+clock*.12)+.025*sin(p*6.-clock*.3);
   vec2 swell=texture2D(waves,wind*.39+clock*vec2(.004,-.009)).rg-.5;
   vec2 chop=texture2D(waves,wind.yx*1.2+clock*vec2(-.011,.023)).gr-.5;
   vec2 ripple=texture2D(waves,p*3.2+clock*vec2(.022,.037)).rg-.5;
-  vec2 slope=(swell*.38+chop*.24+ripple*.13)*(1.-winter*.45);
+  vec2 variation=texture2D(waves,wind*.117-clock*.003).gr-.5;
+  vec2 slope=(swell*.33+chop*.23+ripple*.13+variation*.08)*(1.-winter*.45);
   vec3 normal=normalize(vec3(slope.x,1.,slope.y));
   vec3 ray=reflect(-eye,normal);
   float fresnel=.035+.7*pow(1.-clamp(dot(eye,normal),0.,1.),4.);
   vec3 color=mix(sea*(1.+slope.y),sky,fresnel);
   vec3 sun=normalize(vec3(east,.49,-.53));
   float spec=max(dot(ray,sun),0.);
-  color+=sunlight*(pow(spec,160.)*1.3+pow(spec,15.)*.16)*(1.-night*.8);
+  color+=sunlight*(pow(spec,160.)*.91+pow(spec,15.)*.16)*(1.-night*.8);
   float glow=bridge(p,ray,vec2(-2.229,-4.497),vec2(0.,-1.),.155,.8)
            +bridge(p,ray,vec2(-1.26,.649),vec2(.745,-.667),.175,1.53);
   color=mix(color,vec3(1.,.51,.17),glow*(.17+.43*night));
@@ -235,11 +236,11 @@ function addTraffic(scene: T.Scene) {
       const fade = Math.min(progress * 15, (1 - progress) * 15, 1);
       transform.position.set(
         road.x + Math.cos(road.angle) * along + Math.sin(road.angle) * lane,
-        road.y + 0.03,
+        road.y + 0.006,
         road.z - Math.sin(road.angle) * along + Math.cos(road.angle) * lane,
       );
       transform.rotation.y = road.angle;
-      transform.scale.set(0.041 * fade, 0.012 * fade, 0.016 * fade);
+      transform.scale.set(0.021 * fade, 0.009 * fade, 0.010 * fade);
       transform.updateMatrix();
       cars.setMatrixAt(i, transform.matrix);
     }

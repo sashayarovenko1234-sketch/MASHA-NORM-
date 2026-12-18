@@ -61,7 +61,16 @@ def check_site(url, width, height, motion):
         page.keyboard.press("Escape")
         page.get_by_text("Explore in 3D").click()
         page.wait_for_function("document.querySelector('.vh-pin')?.style.left", timeout=60000)
-        page.locator(".vh-switch button").nth(1).click()
+        stops = page.locator(".vh-switch button")
+        expect(stops).to_have_count(7)
+        if motion == "reduce":
+            for index in (4, 5, 6):
+                stops.nth(index).click()
+                expect(page.locator(".vh-card strong")).to_be_visible()
+                expect(page.locator(".vh-pin:visible")).to_have_count(0)
+            page.get_by_label("Harbour season").select_option("3")
+            page.get_by_label("Harbour lighting").select_option("1")
+        stops.nth(1).click()
         page.locator(".vh-card button").click()
         expect(page.locator(".ce-details h3")).to_have_text("Golden Bridge")
         page.locator(".ce-photo-open").click()
