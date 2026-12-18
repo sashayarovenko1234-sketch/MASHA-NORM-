@@ -272,3 +272,7 @@
     font-size: clamp(12px, 0.93vw, 16px);
   }
 }
+
+.vh-stage .vh-real {position:absolute;left:152px;top:20px;gap:8px;background:#fff2da;color:#15232f;border:none}
+.vh-stage .vh-real:hover{background:#ffcf88}
+@media(max-width:760px){.vh-stage .vh-real{left:20px;top:72px}}

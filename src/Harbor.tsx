@@ -16,6 +16,7 @@ type Props = {
   season: number;
   paused: boolean;
   onPlace: (id: string) => void;
+  onPhoto?: (index: number) => void;
 };
 
 const landmarks = [
@@ -900,6 +901,27 @@ export default function Harbor(props: Props) {
               </span>
             )}
           </div>
+        )}
+        {active >= 0 && props.onPhoto && (
+          <button
+            className="vh-real"
+            onClick={() => props.onPhoto?.(active)}
+            aria-haspopup="dialog"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              aria-hidden="true"
+            >
+              <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            View photos
+          </button>
         )}
         {active === 5 && (
           <div className="vh-card">

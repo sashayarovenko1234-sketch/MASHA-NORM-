@@ -4,7 +4,7 @@
 
 ## Запуск готового сайта
 
-Скачайте [ATLAS TRAVEL для Windows 10/11 x64](https://github.com/sashayarovenko1234-sketch/MASHA-NORM-/archive/refs/tags/atlas-windows-v7.zip). В архив входит Python 3.13.17 и его лицензия в runtime/LICENSE.txt.
+Скачайте [ATLAS TRAVEL для Windows 10/11 x64](https://github.com/sashayarovenko1234-sketch/MASHA-NORM-/archive/refs/tags/atlas-windows-v11.zip). В архив входит Python 3.13.17 и его лицензия в runtime/LICENSE.txt.
 
 1. В Проводнике выберите «Извлечь все» и укажите папку в своём профиле, например «Документы».
 2. Откройте распакованную папку и дважды нажмите `Start ATLAS.cmd`.
@@ -148,3 +148,11 @@ Explore in 3D открывает рельеф города с четырьмя �
 Океанариум и театр смоделированы по внешнему виду на фотографиях из фотоатласа. Краны, контейнеры, текстуры фасадов, освещение окон и посадки реконструированы процедурно. Рельеф и контуры кварталов основаны на геоданных, высоты и размеры отдельных объектов стилизованы. Модели не предназначены для навигации. Для рендеринга требуется WebGL 2.
 
 Проверка в Chromium — `python scripts/check-harbour.py https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/`. Необязательный второй аргумент — каталог для снимков.
+
+## Владивосток V11 · Above the bay
+
+[Виды с высоты](https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/#city/vladivostok?view=photography) · [Панорамы](https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/#city/vladivostok?view=panoramas) · [День и ночь](https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/#city/vladivostok?view=compare) · [Видео](https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/#city/vladivostok?view=films).
+
+Откройте раздел Above the bay сразу под обложкой Владивостока или нажмите View photos в одном из шести ракурсов гавани. Стрелки переключают фотографии, значок в правом верхнем углу кадра скрывает панели. Esc возвращает панели или закрывает просмотр. Для панорам доступны перетаскивание и масштаб. Только отдельная архивная панорама 2007 года даёт полный оборот. В Day & night два снимка I13Robin с сопки Орлиное Гнездо приблизительно совмещены по пилонам. Сдвиг границы не меняет оригиналы. В Films три коротких немых фрагмента Евгения Старостина, CC0. Авторы, источники и лицензии указаны в журнале и credits.html.
+
+Проверка — `python scripts/check-journal.py https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/`. Необязательный второй аргумент — каталог для снимков.

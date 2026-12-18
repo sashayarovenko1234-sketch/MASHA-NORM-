@@ -1,0 +1,66 @@
+{
+  "panoramas": [
+    {
+      "file": "panorama-6.jpg",
+      "title": "Russky Bridge",
+      "focus": 0.25,
+      "url": "https://commons.wikimedia.org/wiki/File:Panoramic_views_of_Vladivostok_(October_2024)-0_4.jpg"
+    },
+    {
+      "file": "panorama-8.jpg",
+      "title": "Central Square",
+      "focus": 0.68,
+      "url": "https://commons.wikimedia.org/wiki/File:Panoramic_views_of_Vladivostok_(October_2024)-0.jpg"
+    },
+    {
+      "file": "panorama-9.jpg",
+      "title": "Ussuri Bay",
+      "focus": 0.72,
+      "url": "https://commons.wikimedia.org/wiki/File:Panoramic_views_of_Vladivostok_(October_2024)-0_5.jpg"
+    },
+    {
+      "file": "panorama-10.jpg",
+      "title": "Eastern Bosphorus",
+      "focus": 0.38,
+      "url": "https://commons.wikimedia.org/wiki/File:Panoramic_views_of_Vladivostok_(October_2024)-0_6.jpg"
+    },
+    {
+      "file": "panorama-11.jpg",
+      "title": "Burachek Hill",
+      "focus": 0.62,
+      "url": "https://commons.wikimedia.org/wiki/File:Panoramic_views_of_Vladivostok_(October_2024)-0_7.jpg"
+    },
+    {
+      "file": "quay.jpg",
+      "title": "Port cranes",
+      "url": "https://commons.wikimedia.org/wiki/File:Port_-_panoramio_-_Oleg_Krivolapov.jpg",
+      "focus": 0.82
+    }
+  ],
+  "films": [
+    {
+      "file": "lighthouse.mp4",
+      "artist": "Evgeniy Starostin",
+      "url": "https://commons.wikimedia.org/wiki/File:Маяк_на_Токаревской_кошке.webm",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date": "2016-09-15"
+    },
+    {
+      "file": "russky.mp4",
+      "artist": "Evgeniy Starostin",
+      "url": "https://commons.wikimedia.org/wiki/File:Russian_Bridge._Vladivostok._Russia_-_Мост_Русский._Владивосток._Россия.webm",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date": "2016-09-08"
+    },
+    {
+      "file": "night.mp4",
+      "artist": "Evgeniy Starostin",
+      "url": "https://commons.wikimedia.org/wiki/File:Night_flight_over_Vladivostok_⁄_Над_Ночным_Владивостоком.webm",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "date": "2016-07-23"
+    }
+  ]
+}

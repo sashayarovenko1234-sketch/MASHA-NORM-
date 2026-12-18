@@ -14,6 +14,8 @@ import PortStory from "./PortStory";
 import "./port-experience.css";
 
 const Tour = lazy(() => import("./HarbourTour"));
+import type { JournalEntry } from "./PhotoJournal";
+const Journal = lazy(() => import("./PhotoJournal"));
 const Harbor = lazy(() => import("./Harbor"));
 const PortModels = lazy(() => import("./PortModels"));
 const day = ["Dawn", "Morning", "Sunset", "Night"];
@@ -60,7 +62,10 @@ function Viewport({ id, children }: { id: string; children: ReactNode }) {
 
 function Panorama({ scene, paused }: { scene: number; paused: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
-  const [{display, previous}, setDisplay] = useState({display: 3, previous: 3});
+  const [{ display, previous }, setDisplay] = useState({
+    display: 3,
+    previous: 3,
+  });
   const [error, fail] = useState(false);
   useEffect(() => {
     let current = true;
@@ -69,7 +74,12 @@ function Panorama({ scene, paused }: { scene: number; paused: boolean }) {
     fail(false);
     image.decode().then(
       () => {
-        if (current) setDisplay(old => old.display === scene ? old : { display: scene, previous: old.display });
+        if (current)
+          setDisplay((old) =>
+            old.display === scene
+              ? old
+              : { display: scene, previous: old.display },
+          );
       },
       () => {
         if (current) fail(true);
@@ -107,8 +117,14 @@ function Panorama({ scene, paused }: { scene: number; paused: boolean }) {
   }, [paused]);
   return (
     <>
-      <div ref={frame} className="port-pan" aria-hidden="true"
-        style={{background: "center / cover url(" + photograph(previous) + ")"}}>
+      <div
+        ref={frame}
+        className="port-pan"
+        aria-hidden="true"
+        style={{
+          background: "center / cover url(" + photograph(previous) + ")",
+        }}
+      >
         <div className="port-print" key={display}>
           <img
             src={photograph(display)}
@@ -119,8 +135,10 @@ function Panorama({ scene, paused }: { scene: number; paused: boolean }) {
                 e.currentTarget.src = asset("media/vladivostok-wide.webp");
             }}
           />
-          {!paused && display === 3 && <HarbourLight/>}
-          {!paused && [0, 3, 5].includes(display) && <div className="port-haze"/>}
+          {!paused && display === 3 && <HarbourLight />}
+          {!paused && [0, 3, 5].includes(display) && (
+            <div className="port-haze" />
+          )}
           {display === 3 && (
             <div className="port-beacons">
               <i />
@@ -152,9 +170,24 @@ type Props = {
   showAlbum: () => void;
   onPlace: (id: string) => void;
 };
-export function PortExperience({ paused, reduce, toggle, onPlace, showAlbum }: Props) {
+export function PortExperience({
+  paused,
+  reduce,
+  toggle,
+  onPlace,
+  showAlbum,
+}: Props) {
+  const [journal, openJournal] = useState<JournalEntry | null>(() => {
+    const section = ["photography", "panoramas", "compare", "films"].indexOf(
+      new URLSearchParams(location.hash.split("?")[1]).get("view") ?? "",
+    );
+    return section < 0 ? null : { section };
+  });
   const [skyline, openSkyline] = useState(false);
-  const [tour, showTour] = useState(() => new URLSearchParams(location.hash.split("?")[1]).get("view") === "tour");
+  const [tour, showTour] = useState(
+    () =>
+      new URLSearchParams(location.hash.split("?")[1]).get("view") === "tour",
+  );
   const [film, play] = useState(false);
   const [seasonal, switchMode] = useState(false);
   const directHarbour = location.hash.endsWith("?view=harbour");
@@ -167,21 +200,58 @@ export function PortExperience({ paused, reduce, toggle, onPlace, showAlbum }: P
   }
   useEffect(() => {
     if (directHarbour) {
-      document.getElementById("port-harbor")?.scrollIntoView({behavior:"instant"});
+      document
+        .getElementById("port-harbor")
+        ?.scrollIntoView({ behavior: "instant" });
     }
   }, []);
   return (
     <>
-      {tour && <Suspense fallback={<div role="status" className="tour-loading">Opening tour…</div>}>
-        <Tour still={paused} close={() => {
-          showTour(false);
-          if (location.hash.endsWith("?view=tour")) history.replaceState(null, "", "#city/vladivostok");
-        }}/>
-      </Suspense>}
+      {journal && (
+        <Suspense
+          fallback={
+            <div className="tour-loading" role="status">
+              Opening photographs…
+            </div>
+          }
+        >
+          <Journal
+            entry={journal}
+            paused={paused}
+            close={() => {
+              openJournal(null);
+              if (
+                /\?view=(photography|panoramas|compare|films)$/.test(
+                  location.hash,
+                )
+              )
+                history.replaceState(null, "", "#city/vladivostok");
+            }}
+          />
+        </Suspense>
+      )}
+      {tour && (
+        <Suspense
+          fallback={
+            <div role="status" className="tour-loading">
+              Opening tour…
+            </div>
+          }
+        >
+          <Tour
+            still={paused}
+            close={() => {
+              showTour(false);
+              if (location.hash.endsWith("?view=tour"))
+                history.replaceState(null, "", "#city/vladivostok");
+            }}
+          />
+        </Suspense>
+      )}
       <section className="ce-cover" aria-label="Vladivostok panorama">
         <Panorama
           scene={seasonal ? season + 4 : time}
-          paused={paused || film || skyline || tour}
+          paused={paused || film || skyline || tour || !!journal}
         />
         <div className="port-intro">
           <a href="#country/RU">
@@ -205,19 +275,31 @@ export function PortExperience({ paused, reduce, toggle, onPlace, showAlbum }: P
             </button>
           </div>
         </div>
-        <button className="sky-entry" aria-label="360° panorama from 2007" onClick={() => openSkyline(true)}>
-          <strong>360°</strong><span>2007 archive</span>
+        <button
+          className="sky-entry"
+          aria-label="360° panorama from 2007"
+          onClick={() => openSkyline(true)}
+        >
+          <strong>360°</strong>
+          <span>2007 archive</span>
         </button>
-        {skyline && <Skyline paused={paused} close={() => openSkyline(false)}/>}
+        {skyline && (
+          <Skyline paused={paused} close={() => openSkyline(false)} />
+        )}
         <div className="port-deck">
           <div className="port-index">
             <button onClick={() => visit("port-places")}>
               105 places <Icon name="arrow" size={18} />
             </button>
-            <button className="port-album-link" onClick={() => {
-              showAlbum();
-              visit("port-places");
-            }}>Photo atlas <Icon name="arrow" size={18}/></button>
+            <button
+              className="port-album-link"
+              onClick={() => {
+                showAlbum();
+                visit("port-places");
+              }}
+            >
+              Photo atlas <Icon name="arrow" size={18} />
+            </button>
             <a href="#map/vladivostok?cinema=1">
               <Icon name="world" size={16} />
               43°07′ N &nbsp; 131°53′ E
@@ -263,7 +345,48 @@ export function PortExperience({ paused, reduce, toggle, onPlace, showAlbum }: P
           </div>
         </div>
       </section>
-      <PortStory paused={paused} film={film} closeFilm={() => play(false)} />
+      <section className="port-journal" aria-label="Photographic collections">
+        <div>
+          <span>Vladivostok · Photo journal</span>
+          <h2>Above the bay</h2>
+        </div>
+        <div className="port-prints">
+          {["From above", "Panoramas", "Day & night", "Films"].map(
+            (name, i) => (
+              <button key={name} onClick={() => openJournal({ section: i })}>
+                <img
+                  loading="lazy"
+                  alt=""
+                  src={asset(
+                    "media/" +
+                      [
+                        "album/u-gb-1.webp",
+                        "album/u-rb-26.webp",
+                        "album/u-vc-69.webp",
+                        "journal/lighthouse.webp",
+                      ][i],
+                  )}
+                />
+                {i === 2 && (
+                  <img
+                    loading="lazy"
+                    alt=""
+                    src={asset("media/album/u-vc-54.webp")}
+                  />
+                )}
+                <span>
+                  {name} <Icon name="arrow" />
+                </span>
+              </button>
+            ),
+          )}
+        </div>
+      </section>
+      <PortStory
+        paused={paused || !!journal}
+        film={film}
+        closeFilm={() => play(false)}
+      />
       <Viewport id="port-harbor">
         <div className="port-light">
           <select
@@ -292,12 +415,15 @@ export function PortExperience({ paused, reduce, toggle, onPlace, showAlbum }: P
         <Harbor
           time={time}
           season={season}
-          paused={paused || film || skyline || tour}
+          paused={paused || film || skyline || tour || !!journal}
+          onPhoto={(place) =>
+            openJournal({ section: place === 5 ? 1 : 4, place })
+          }
           onPlace={onPlace}
         />
       </Viewport>
       <Viewport id="port-models">
-        <PortModels paused={paused || film || skyline || tour} />
+        <PortModels paused={paused || film || skyline || tour || !!journal} />
       </Viewport>
     </>
   );

@@ -79,6 +79,17 @@ for photo in json.loads((data / "port-photos.json").read_text(encoding='utf-8'))
         f'<td>{license_link(photo["license"])}</td></tr>'
     )
 
+journal = json.loads((data / "journal.json").read_text(encoding="utf-8"))
+for item in journal["panoramas"]:
+    archive = item["file"] == "quay.jpg"
+    author = "Oleg Krivolapov" if archive else "Vyacheslav Bukharov"
+    licence = "CC BY-SA 3.0" if archive else "CC BY-SA 4.0"
+    rows.append(f'<tr><td>Vladivostok · {escape(item["title"])} · panorama (display crop)</td>'
+                f'<td>{link(item["url"], author)}</td><td>{license_link(licence)}</td></tr>')
+for item in journal["films"]:
+    rows.append(f'<tr><td>Vladivostok · {escape(item["file"])} · silent excerpt and poster</td>'
+                f'<td>{link(item["url"], item["artist"])}</td><td>{link(item["licenseUrl"], item["license"])}</td></tr>')
+
 page = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Photography and sources — ATLAS TRAVEL</title>

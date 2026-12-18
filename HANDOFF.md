@@ -1,10 +1,10 @@
 # ATLAS TRAVEL · Передача проекта в новый чат
 
-**Состояние на момент передачи** — завершены этап 10 и Владивосток V2–V4 и V6–V7. Этап 11 по странам остаётся в плане. Этот документ лежит в корне проекта. [Старый дизайн-бриф](design/HANDOFF.md) содержит ранние концепции. Перед работой проверь свежие коммиты и [PROGRESS.md](PROGRESS.md). Новые указания владельца важнее этого снимка.
+**Состояние на момент передачи** — завершены этап 10 и Владивосток V2–V4, V6–V7 и V11. Этап 11 по странам остаётся в плане. Этот документ лежит в корне проекта. [Старый дизайн-бриф](design/HANDOFF.md) содержит ранние концепции. Перед работой проверь свежие коммиты и [PROGRESS.md](PROGRESS.md). Новые указания владельца важнее этого снимка.
 
 - [Рабочий репозиторий MASHA-NORM-](https://github.com/sashayarovenko1234-sketch/MASHA-NORM-) · ветка `main`. Последний дефис в имени обязателен.
 - [Публичный сайт](https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/) · [страница Японии](https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/#country/JP) · [глобус](https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/#map/italy?cinema=1).
-- [Готовая сборка для Windows x64](https://github.com/sashayarovenko1234-sketch/MASHA-NORM-/archive/refs/tags/atlas-windows-v7.zip) · распаковать целиком и запустить `Start ATLAS.cmd`. Python входит в архив. В теге только готовая сборка. Разработку вести из исходников в main.
+- [Готовая сборка для Windows x64](https://github.com/sashayarovenko1234-sketch/MASHA-NORM-/archive/refs/tags/atlas-windows-v11.zip) · распаковать целиком и запустить `Start ATLAS.cmd`. Python входит в архив. В теге только готовая сборка. Разработку вести из исходников в main.
 
 ## Договорённости
 
@@ -87,3 +87,6 @@ python3 scripts/package-local.py ../ATLAS-TRAVEL-11.zip --windows-x64 ../python-
 
 ## Владивосток V7
 [3D-гавань](https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/#city/vladivostok?view=harbour) открывается летним утром. Проверяй все шесть ракурсов в scripts/check-harbour.py и V6 в scripts/check-tour.py. При изменении мостов сохраняй ориентацию осей, высоту дороги, линии трафика и просвет под Золотым мостом. Модели иллюстративные, геометрия реальных зданий и портовой техники упрощена.
+
+## Владивосток V11
+Владелец выбрал V11 после V7. V8–V10 не выполнялись. Это версия страницы города, общепроектный этап 11 по странам остаётся отдельной задачей. [Фотожурнал](https://sashayarovenko1234-sketch.github.io/MASHA-NORM-/#city/vladivostok?view=photography) использует локальные материалы public/media/journal, src/data/journal.json и проверенные снимки из фотоатласа. Обновляй атрибуцию через scripts/credits.py. Проверяй scripts/check-journal.py и Windows desktop. Тег автономной сборки atlas-windows-v11.
